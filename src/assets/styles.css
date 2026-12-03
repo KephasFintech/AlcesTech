@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Alces Tech — Editorial Architectural System (Bootstrap 5)
+   ========================================================================== */
+:root {
+  --alces-ink: #09090b;
+  --alces-ink-soft: #52525b;
+  --alces-muted: #71717a;
+  --alces-paper: #ffffff;
+  --alces-paper-alt: #f7f7f8;
+  --alces-line: #e4e4e7;
+  --alces-cyan: #009ce0;
+  --alces-cyan-bright: #00b8ff;
+  --alces-dark: #09090b;
+
+  --bs-body-bg: #ffffff;
+  --bs-body-color: #09090b;
+  --bs-secondary-color: #52525b;
+  --bs-border-color: #e4e4e7;
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--alces-paper);
+  color: var(--alces-ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Primary & Secondary Editorial Pill Buttons */
+.btn-alces-primary {
+  background: var(--alces-ink);
+  color: #ffffff;
+  border: 1.5px solid var(--alces-ink);
+  border-radius: 999px;
+  padding: 13px 28px;
+  font-weight: 600;
+  font-size: 0.94rem;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-alces-primary:hover {
+  background: #162136;
+  border-color: #162136;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(11, 18, 32, 0.18);
+}
+
+.btn-alces-cyan {
+  background: var(--alces-cyan);
+  color: #ffffff;
+  border: 1.5px solid var(--alces-cyan);
+  border-radius: 999px;
+  padding: 13px 28px;
+  font-weight: 600;
+  font-size: 0.94rem;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-alces-cyan:hover {
+  background: #0086c2;
+  border-color: #0086c2;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 156, 224, 0.26);
+}
+
+.btn-alces-outline {
+  background: #ffffff;
+  color: var(--alces-ink);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 13px 26px;
+  font-weight: 600;
+  font-size: 0.94rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-alces-outline:hover {
+  color: var(--alces-ink);
+  border-color: var(--alces-ink);
+  background: #f8fafc;
+  transform: translateY(-2px);
+}
+
+.eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--alces-cyan);
+}
+
+/* Page entrance handled by Vue Transition */
+.reveal {
+  opacity: 1;
+  transform: none;
+}

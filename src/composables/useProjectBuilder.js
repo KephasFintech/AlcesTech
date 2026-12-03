@@ -1,0 +1,91 @@
+import { ref, computed } from 'vue';
+import { builderModules, WHATSAPP_NUMBER } from '@/data/portfolio';
+
+const selectedIds = ref(['web-site', 'admin-panel', 'cloud-vps']);
+const clientName = ref('');
+const businessType = ref('');
+const preferredTime = ref('');
+const isConsultationMode = ref(false);
+const isCartOpen = ref(false);
+
+export function useProjectBuilder() {
+  const selectedModules = computed(() =>
+    builderModules.filter((m) => selectedIds.value.includes(m.id))
+  );
+
+  const isSelected = (id) => selectedIds.value.includes(id);
+
+  const toggleModule = (id) => {
+    isConsultationMode.value = false;
+    if (selectedIds.value.includes(id)) {
+      selectedIds.value = selectedIds.value.filter((item) => item !== id);
+      return false;
+    }
+    selectedIds.value = [...selectedIds.value, id];
+    return true;
+  };
+
+  const applyPreset = (ids) => {
+    isConsultationMode.value = false;
+    selectedIds.value = [...ids];
+  };
+
+  const startConsultation = () => {
+    isConsultationMode.value = true;
+    isCartOpen.value = true;
+  };
+
+  const whatsappUrl = computed(() => {
+    const names = selectedModules.value.map((m) => m.fullName);
+    const nameLine = clientName.value.trim();
+    const bizLine = businessType.value.trim();
+    const timeLine = preferredTime.value.trim();
+
+    if (isConsultationMode.value) {
+      const lines = [
+        '¡Hola Alces Tech! Aún no tengo claro qué necesito y quiero agendar una cita de asesoría:',
+      ];
+      if (nameLine) lines.push(`• Nombre: ${nameLine}`);
+      if (bizLine) lines.push(`• Tipo de negocio: ${bizLine}`);
+      if (timeLine) lines.push(`• Horario preferido: ${timeLine}`);
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
+    const lines = ['¡Hola Alces Tech! Quiero solicitar un diagnóstico / cotización:'];
+    if (nameLine) lines.push(`• Nombre: ${nameLine}`);
+    if (bizLine) lines.push(`• Tipo de negocio: ${bizLine}`);
+
+    if (names.length) {
+      lines.push(`• Módulos de interés: ${names.join(', ')}`);
+    } else {
+      lines.push('• Necesito asesoría para definir los módulos de mi proyecto.');
+    }
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  });
+
+  const openWhatsAppOrCart = () => {
+    isConsultationMode.value = false;
+    if (clientName.value.trim() && businessType.value.trim()) {
+      window.open(whatsappUrl.value, '_blank', 'noopener,noreferrer');
+    } else {
+      isCartOpen.value = true;
+    }
+  };
+
+  return {
+    selectedIds,
+    selectedModules,
+    clientName,
+    businessType,
+    preferredTime,
+    isConsultationMode,
+    isCartOpen,
+    isSelected,
+    toggleModule,
+    applyPreset,
+    startConsultation,
+    whatsappUrl,
+    openWhatsAppOrCart,
+  };
+}

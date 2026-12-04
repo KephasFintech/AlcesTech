@@ -13,7 +13,7 @@ const {
   businessType,
   toggleModule,
   whatsappUrl,
-  openWhatsApp,
+  openWhatsAppOrCart,
 } = useProjectBuilder();
 const { navigateTo } = useNavigation();
 const { speakDialogue } = useMascotStage();
@@ -150,7 +150,7 @@ const handleSubmit = async () => {
               :target="method.external ? '_blank' : undefined"
               :rel="method.external ? 'noopener noreferrer' : undefined"
               class="contact-link-row d-flex align-items-center justify-content-between py-2 text-decoration-none"
-              @click="method.isWhatsApp ? ($event.preventDefault(), openWhatsApp()) : undefined"
+              @click="method.isWhatsApp ? ($event.preventDefault(), openWhatsAppOrCart()) : undefined"
             >
               <span class="d-flex align-items-center gap-2 small text-dark fw-medium">
                 <i class="bi text-secondary" :class="method.icon"></i>
@@ -243,7 +243,7 @@ const handleSubmit = async () => {
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn-alces-outline d-inline-flex align-items-center gap-2"
-              @click.prevent="openWhatsApp"
+              @click.prevent="openWhatsAppOrCart"
             >
               <i class="bi bi-whatsapp text-success"></i>
               Hablemos por WhatsApp

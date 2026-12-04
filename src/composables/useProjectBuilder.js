@@ -64,24 +64,33 @@ export function useProjectBuilder() {
 
     if (isConsultationMode.value) {
       const lines = [
-        '¡Hola Alces Tech! Aún no tengo claro qué necesito y quiero agendar una cita de asesoría:',
+        'Hola equipo de *Alces Tech*, quisiera agendar una cita breve de asesoría para definir qué necesita mi negocio:',
+        '',
+        `*Nombre:* ${nameLine || 'Por definir'}`,
+        `*Negocio:* ${bizLine || 'Por definir'}`,
       ];
-      if (nameLine) lines.push(`• Nombre: ${nameLine}`);
-      if (bizLine) lines.push(`• Tipo de negocio: ${bizLine}`);
-      if (timeLine) lines.push(`• Horario preferido: ${timeLine}`);
+      if (timeLine) {
+        lines.push(`*Horario preferido:* ${timeLine}`);
+      }
+      lines.push('', 'Quedo atento para confirmar.');
       return lines.join('\n');
     }
 
-    const lines = ['¡Hola Alces Tech! Quiero solicitar un diagnóstico / cotización:'];
-    if (nameLine) lines.push(`• Nombre: ${nameLine}`);
-    if (bizLine) lines.push(`• Tipo de negocio: ${bizLine}`);
+    const lines = [
+      'Hola equipo de *Alces Tech*, quiero solicitar un diagnóstico / cotización:',
+      '',
+      `*Nombre:* ${nameLine || 'Por definir'}`,
+      `*Negocio:* ${bizLine || 'Por definir'}`,
+    ];
 
     if (names.length) {
-      lines.push(`• Módulos de interés: ${names.join(', ')}`);
+      lines.push('*Soluciones de interés:*');
+      names.forEach((n) => lines.push(`- ${n}`));
     } else {
-      lines.push('• Necesito asesoría para definir los módulos de mi proyecto.');
+      lines.push('*Soluciones de interés:* Necesito asesoría para definir los módulos de mi proyecto.');
     }
 
+    lines.push('', 'Quedo atento para conversar.');
     return lines.join('\n');
   };
 

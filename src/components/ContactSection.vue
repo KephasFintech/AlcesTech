@@ -12,7 +12,6 @@ const {
   clientName,
   businessType,
   toggleModule,
-  buildWhatsAppUrl,
   whatsappUrl,
 } = useProjectBuilder();
 const { navigateTo } = useNavigation();
@@ -136,7 +135,7 @@ const handleSubmit = async () => {
           <a
             v-for="method in contactMethods"
             :key="method.label"
-            :href="method.waNumber ? buildWhatsAppUrl(method.waNumber) : method.href"
+            :href="method.isWhatsApp ? whatsappUrl : method.href"
             :target="method.external ? '_blank' : undefined"
             :rel="method.external ? 'noopener noreferrer' : undefined"
             class="contact-link-row d-flex align-items-center justify-content-between py-2 text-decoration-none"

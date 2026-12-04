@@ -5,7 +5,10 @@ const selectedIds = ref(['web-site', 'admin-panel', 'cloud-vps']);
 const clientName = ref('');
 const businessType = ref('');
 const preferredTime = ref('');
-const selectedWhatsappNumber = ref(WHATSAPP_NUMBER);
+const assignedWhatsappNumber =
+  WHATSAPP_CONTACTS[Math.floor(Math.random() * WHATSAPP_CONTACTS.length)]?.number ||
+  WHATSAPP_NUMBER;
+const selectedWhatsappNumber = ref(assignedWhatsappNumber);
 const isConsultationMode = ref(false);
 const isCartOpen = ref(false);
 

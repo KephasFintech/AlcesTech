@@ -121,18 +121,10 @@ export const contactMethods = [
   },
   {
     href: `https://wa.me/${WHATSAPP_CONTACTS[0].number}`,
-    waNumber: WHATSAPP_CONTACTS[0].number,
+    isWhatsApp: true,
     icon: 'bi-whatsapp',
-    label: 'WhatsApp · Equipo 1',
-    value: '+58 412-0212878',
-    external: true,
-  },
-  {
-    href: `https://wa.me/${WHATSAPP_CONTACTS[1].number}`,
-    waNumber: WHATSAPP_CONTACTS[1].number,
-    icon: 'bi-whatsapp',
-    label: 'WhatsApp · Equipo 2',
-    value: '+58 412-2608533',
+    label: 'WhatsApp',
+    value: '+58 412-0212878 / 0412-2608533',
     external: true,
   },
 ];

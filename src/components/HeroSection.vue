@@ -41,14 +41,14 @@ const onPresetClick = (preset) => {
     <p class="eyebrow mb-3">ALCES TECH · INGENIERÍA DE SOFTWARE</p>
 
     <h1 class="hero-display mb-3">
-      <span class="line-dark">Arquitectura de software, automatización e infraestructura</span>
-      <span class="line-accent">diseñada para escalar sin romperse.</span>
+      <span class="line-dark">Software a medida, automatización con IA y plataformas </span>
+      <span class="line-accent">diseñadas para hacer crecer tu negocio.</span>
     </h1>
 
     <div class="accent-rule mb-3" aria-hidden="true"></div>
 
     <p class="hero-copy mb-4">
-      Desarrollamos plataformas web a medida, sistemas SaaS, integraciones con IA y despliegues en la nube de alto rendimiento. De la idea al servidor en producción, sin intermediarios ni cuellos de botella.
+      Creamos sistemas web y móviles, cobros en línea, asistentes de ventas 24/7 en WhatsApp e infraestructura en la nube lista para producción. De tu idea al sistema funcionando, sin intermediarios ni caídas.
     </p>
 
     <!-- Quick Start Presets with Live Description -->
@@ -91,7 +91,7 @@ const onPresetClick = (preset) => {
         @click="openWhatsAppOrCart"
       >
         <i class="bi bi-whatsapp" style="color: #25d366"></i>
-        Agendar diagnóstico técnico
+        Cotizar o agendar asesoría
         <i class="bi bi-arrow-right"></i>
       </button>
 

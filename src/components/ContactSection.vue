@@ -5,7 +5,9 @@ import { useProjectBuilder } from '@/composables/useProjectBuilder';
 import { useNavigation } from '@/composables/useNavigation';
 import { useMascotStage } from '@/composables/useMascotStage';
 
-const FORM_ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '';
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY =
+  import.meta.env.VITE_WEB3FORMS_KEY || '886f707b-b142-4532-b58d-9c57e5fccaec';
 
 const {
   selectedModules,
@@ -51,35 +53,42 @@ const handleSubmit = async () => {
   statusType.value = '';
 
   try {
-    if (FORM_ENDPOINT) {
-      const response = await fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({ name, business, email, modules, message }),
-      });
+    const response = await fetch(WEB3FORMS_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `Nueva solicitud web — ${name} (${business})`,
+        from_name: 'Alces Tech · Formulario Web',
+        replyto: email,
+        botcheck: '',
+        Nombre: name,
+        Negocio: business,
+        Correo: email,
+        Modulos: modules.length ? modules.join(', ') : 'Por definir en asesoría',
+        Mensaje: message,
+      }),
+    });
 
-      if (!response.ok) throw new Error('Error al enviar');
-      statusMessage.value = '¡Mensaje enviado con éxito! Te responderemos muy pronto.';
-      statusType.value = 'success';
-      speakDialogue(`¡Gracias ${name}! Recibimos tu proyecto y te responderemos muy pronto.`, 'Enviado', 'clap');
-      clientName.value = '';
-      businessType.value = '';
-      form.email = '';
-      form.message = '';
-    } else {
-      await new Promise((resolve) => setTimeout(resolve, 450));
-      const modsText = modules.length ? ` con ${modules.length} módulos seleccionados` : '';
-      statusMessage.value = `¡Gracias, ${name}! Tu solicitud para ${business}${modsText} fue validada (conecta VITE_FORM_ENDPOINT o escríbenos a ${CONTACT_EMAIL}).`;
-      statusType.value = 'success';
-      speakDialogue(`¡Listo ${name}! Ya validamos tu proyecto. También puedes escribirnos por WhatsApp.`, 'Solicitud lista', 'clap');
-      clientName.value = '';
-      businessType.value = '';
-      form.email = '';
-      form.message = '';
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Error al enviar');
     }
+
+    statusMessage.value = '¡Mensaje enviado con éxito! Te responderemos muy pronto a tu correo.';
+    statusType.value = 'success';
+    speakDialogue(
+      `¡Gracias ${name}! Recibimos tu solicitud en nuestro correo y te responderemos muy pronto.`,
+      'Enviado',
+      'clap'
+    );
+    clientName.value = '';
+    businessType.value = '';
+    form.email = '';
+    form.message = '';
   } catch {
     statusMessage.value =
       `No se pudo enviar en este momento. Puedes escribirnos directamente por WhatsApp o a ${CONTACT_EMAIL}.`;

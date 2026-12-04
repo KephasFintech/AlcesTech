@@ -2,23 +2,50 @@ import { ref } from 'vue';
 
 const VALID_PAGES = ['inicio', 'servicios', 'nosotros', 'contacto'];
 
-const getInitialPage = () => {
-  if (typeof window === 'undefined') return 'inicio';
-  const hash = window.location.hash.replace('#', '');
-  if (hash === 'sobre-mi' || hash === 'proceso') return 'nosotros';
-  return VALID_PAGES.includes(hash) ? hash : 'inicio';
+const PAGE_TITLES = {
+  inicio: 'Alces Tech | Desarrollo de Software, SaaS, IA e Infraestructura Cloud',
+  servicios: 'Servicios | Alces Tech',
+  nosotros: 'Nosotros | Alces Tech',
+  contacto: 'Contacto | Alces Tech',
 };
 
-const currentPage = ref(getInitialPage());
+const pageToPath = (pageId) => (pageId === 'inicio' ? '/' : `/${pageId}`);
+
+const resolvePageFromLocation = () => {
+  if (typeof window === 'undefined') return 'inicio';
+
+  const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (cleanPath === 'sobre-mi' || cleanPath === 'proceso') return 'nosotros';
+  if (VALID_PAGES.includes(cleanPath)) return cleanPath;
+
+  // Backwards-compatible fallback for old #hash links
+  const hash = window.location.hash.replace('#', '').toLowerCase();
+  if (hash === 'sobre-mi' || hash === 'proceso') return 'nosotros';
+  if (VALID_PAGES.includes(hash)) return hash;
+
+  return 'inicio';
+};
+
+const syncTitle = (pageId) => {
+  if (typeof document !== 'undefined') {
+    document.title = PAGE_TITLES[pageId] || PAGE_TITLES.inicio;
+  }
+};
+
+const currentPage = ref(resolvePageFromLocation());
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('hashchange', () => {
-    const hash = window.location.hash.replace('#', '');
-    if (hash === 'sobre-mi' || hash === 'proceso') {
-      currentPage.value = 'nosotros';
-    } else if (VALID_PAGES.includes(hash)) {
-      currentPage.value = hash;
-    }
+  // Normalize legacy hash URLs (e.g. /#servicios -> /servicios) without reload
+  const desiredPath = pageToPath(currentPage.value);
+  if (window.location.hash || window.location.pathname !== desiredPath) {
+    window.history.replaceState(null, '', desiredPath);
+  }
+  syncTitle(currentPage.value);
+
+  window.addEventListener('popstate', () => {
+    const next = resolvePageFromLocation();
+    currentPage.value = next;
+    syncTitle(next);
   });
 }
 
@@ -26,9 +53,11 @@ export function useNavigation() {
   const navigateTo = (pageId) => {
     const target = VALID_PAGES.includes(pageId) ? pageId : 'inicio';
     currentPage.value = target;
+    syncTitle(target);
     if (typeof window !== 'undefined') {
-      if (window.location.hash !== `#${target}`) {
-        window.history.pushState(null, '', `#${target}`);
+      const nextPath = pageToPath(target);
+      if (window.location.pathname !== nextPath || window.location.hash) {
+        window.history.pushState(null, '', nextPath);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -37,5 +66,6 @@ export function useNavigation() {
   return {
     currentPage,
     navigateTo,
+    pageToPath,
   };
 }

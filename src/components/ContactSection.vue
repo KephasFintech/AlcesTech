@@ -1,6 +1,6 @@
 <script setup>
 import { reactive, ref } from 'vue';
-import { contactMethods } from '@/data/portfolio';
+import { CONTACT_EMAIL, contactMethods } from '@/data/portfolio';
 import { useProjectBuilder } from '@/composables/useProjectBuilder';
 import { useNavigation } from '@/composables/useNavigation';
 import { useMascotStage } from '@/composables/useMascotStage';
@@ -12,6 +12,7 @@ const {
   clientName,
   businessType,
   toggleModule,
+  buildWhatsAppUrl,
   whatsappUrl,
 } = useProjectBuilder();
 const { navigateTo } = useNavigation();
@@ -71,7 +72,7 @@ const handleSubmit = async () => {
     } else {
       await new Promise((resolve) => setTimeout(resolve, 450));
       const modsText = modules.length ? ` con ${modules.length} módulos seleccionados` : '';
-      statusMessage.value = `¡Gracias, ${name}! Tu solicitud para ${business}${modsText} fue validada (conecta VITE_FORM_ENDPOINT o escríbenos a alcestech2026@gmail.com).`;
+      statusMessage.value = `¡Gracias, ${name}! Tu solicitud para ${business}${modsText} fue validada (conecta VITE_FORM_ENDPOINT o escríbenos a ${CONTACT_EMAIL}).`;
       statusType.value = 'success';
       speakDialogue(`¡Listo ${name}! Ya validamos tu proyecto. También puedes escribirnos por WhatsApp.`, 'Solicitud lista', 'clap');
       clientName.value = '';
@@ -81,7 +82,7 @@ const handleSubmit = async () => {
     }
   } catch {
     statusMessage.value =
-      'No se pudo enviar en este momento. Puedes escribirnos directamente por WhatsApp o a alcestech2026@gmail.com.';
+      `No se pudo enviar en este momento. Puedes escribirnos directamente por WhatsApp o a ${CONTACT_EMAIL}.`;
     statusType.value = 'danger';
   } finally {
     isSubmitting.value = false;
@@ -120,7 +121,7 @@ const handleSubmit = async () => {
             </button>
             <a
               v-if="!selectedModules.length"
-              href="#inicio"
+              href="/"
               class="small text-decoration-none"
               style="color: #009ce0"
               @click.prevent="navigateTo('inicio')"
@@ -135,7 +136,7 @@ const handleSubmit = async () => {
           <a
             v-for="method in contactMethods"
             :key="method.label"
-            :href="method.label === 'WhatsApp' ? whatsappUrl : method.href"
+            :href="method.waNumber ? buildWhatsAppUrl(method.waNumber) : method.href"
             :target="method.external ? '_blank' : undefined"
             :rel="method.external ? 'noopener noreferrer' : undefined"
             class="contact-link-row d-flex align-items-center justify-content-between py-2 text-decoration-none"

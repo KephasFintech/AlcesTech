@@ -43,7 +43,7 @@ onUnmounted(() => {
   >
     <div class="container">
       <a
-        href="#inicio"
+        href="/"
         class="navbar-brand d-flex align-items-center gap-2 text-decoration-none"
         @click.prevent="goTo('inicio')"
       >
@@ -67,7 +67,7 @@ onUnmounted(() => {
         <ul class="navbar-nav mx-auto gap-lg-4 pt-3 pt-lg-0">
           <li v-for="link in links" :key="link.id" class="nav-item">
             <a
-              :href="`#${link.id}`"
+              :href="link.id === 'inicio' ? '/' : `/${link.id}`"
               class="nav-link editorial-link"
               :class="{ active: currentPage === link.id }"
               @click.prevent="goTo(link.id)"

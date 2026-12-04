@@ -8,6 +8,8 @@ const {
   clientName,
   businessType,
   preferredTime,
+  selectedWhatsappNumber,
+  whatsappContacts,
   isConsultationMode,
   isCartOpen,
   toggleModule,
@@ -133,6 +135,26 @@ const onSendWhatsApp = () => {
           </div>
         </div>
 
+        <!-- Developer WhatsApp Selector -->
+        <div class="mb-2">
+          <div class="text-muted mb-1" style="font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase">
+            Enviar a:
+          </div>
+          <div class="d-flex gap-1">
+            <button
+              v-for="contact in whatsappContacts"
+              :key="contact.id"
+              type="button"
+              class="advisor-pill"
+              :class="{ active: selectedWhatsappNumber === contact.number }"
+              @click="selectedWhatsappNumber = contact.number"
+            >
+              <i class="bi bi-whatsapp"></i>
+              {{ contact.display }}
+            </button>
+          </div>
+        </div>
+
         <div class="d-grid gap-2">
           <button
             type="button"
@@ -143,7 +165,7 @@ const onSendWhatsApp = () => {
             {{ isConsultationMode ? 'Agendar cita por WhatsApp' : 'Enviar a WhatsApp' }}
           </button>
           <a
-            href="#contacto"
+            href="/contacto"
             class="btn btn-alces-outline btn-sm py-1 text-center"
             @click.prevent="
               isCartOpen = false;
@@ -271,6 +293,33 @@ const onSendWhatsApp = () => {
 
 .cart-input:focus {
   border-color: #009ce0;
+}
+
+.advisor-pill {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d8;
+  background: #f4f4f5;
+  color: #3f3f46;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.advisor-pill.active {
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
+}
+
+.advisor-pill.active i {
+  color: #25d366;
 }
 
 .whatsapp-fab {

@@ -1,10 +1,11 @@
 import { ref, computed } from 'vue';
-import { builderModules, WHATSAPP_NUMBER } from '@/data/portfolio';
+import { builderModules, WHATSAPP_CONTACTS, WHATSAPP_NUMBER } from '@/data/portfolio';
 
 const selectedIds = ref(['web-site', 'admin-panel', 'cloud-vps']);
 const clientName = ref('');
 const businessType = ref('');
 const preferredTime = ref('');
+const selectedWhatsappNumber = ref(WHATSAPP_NUMBER);
 const isConsultationMode = ref(false);
 const isCartOpen = ref(false);
 
@@ -35,7 +36,7 @@ export function useProjectBuilder() {
     isCartOpen.value = true;
   };
 
-  const whatsappUrl = computed(() => {
+  const buildWhatsAppMessage = () => {
     const names = selectedModules.value.map((m) => m.fullName);
     const nameLine = clientName.value.trim();
     const bizLine = businessType.value.trim();
@@ -48,7 +49,7 @@ export function useProjectBuilder() {
       if (nameLine) lines.push(`• Nombre: ${nameLine}`);
       if (bizLine) lines.push(`• Tipo de negocio: ${bizLine}`);
       if (timeLine) lines.push(`• Horario preferido: ${timeLine}`);
-      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      return lines.join('\n');
     }
 
     const lines = ['¡Hola Alces Tech! Quiero solicitar un diagnóstico / cotización:'];
@@ -61,8 +62,13 @@ export function useProjectBuilder() {
       lines.push('• Necesito asesoría para definir los módulos de mi proyecto.');
     }
 
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
-  });
+    return lines.join('\n');
+  };
+
+  const buildWhatsAppUrl = (number = selectedWhatsappNumber.value) =>
+    `https://wa.me/${number}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
+
+  const whatsappUrl = computed(() => buildWhatsAppUrl(selectedWhatsappNumber.value));
 
   const openWhatsAppOrCart = () => {
     isConsultationMode.value = false;
@@ -79,12 +85,15 @@ export function useProjectBuilder() {
     clientName,
     businessType,
     preferredTime,
+    selectedWhatsappNumber,
+    whatsappContacts: WHATSAPP_CONTACTS,
     isConsultationMode,
     isCartOpen,
     isSelected,
     toggleModule,
     applyPreset,
     startConsultation,
+    buildWhatsAppUrl,
     whatsappUrl,
     openWhatsAppOrCart,
   };

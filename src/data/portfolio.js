@@ -1,4 +1,8 @@
-export const WHATSAPP_NUMBER = '0000000000';
+export const WHATSAPP_CONTACTS = [
+  { id: 'dev1', label: 'WhatsApp 1', display: '0412-0212878', number: '584120212878' },
+  { id: 'dev2', label: 'WhatsApp 2', display: '0412-2608533', number: '584122608533' },
+];
+export const WHATSAPP_NUMBER = WHATSAPP_CONTACTS[0].number;
 
 export const valueProps = [
   {
@@ -105,21 +109,30 @@ export const workProcess = [
   },
 ];
 
-export const CONTACT_EMAIL = 'alcestech2026@gmail.com';
+export const CONTACT_EMAIL = 'alcestech@alcestech.dev';
 
 export const contactMethods = [
   {
-    href: 'mailto:alcestech2026@gmail.com',
+    href: 'mailto:alcestech@alcestech.dev',
     icon: 'bi-envelope-fill',
     label: 'Correo',
-    value: 'alcestech2026@gmail.com',
+    value: 'alcestech@alcestech.dev',
     external: false,
   },
   {
-    href: `https://wa.me/${WHATSAPP_NUMBER}`,
+    href: `https://wa.me/${WHATSAPP_CONTACTS[0].number}`,
+    waNumber: WHATSAPP_CONTACTS[0].number,
     icon: 'bi-whatsapp',
-    label: 'WhatsApp',
-    value: 'Respuesta rápida',
+    label: 'WhatsApp · Equipo 1',
+    value: '+58 412-0212878',
+    external: true,
+  },
+  {
+    href: `https://wa.me/${WHATSAPP_CONTACTS[1].number}`,
+    waNumber: WHATSAPP_CONTACTS[1].number,
+    icon: 'bi-whatsapp',
+    label: 'WhatsApp · Equipo 2',
+    value: '+58 412-2608533',
     external: true,
   },
 ];

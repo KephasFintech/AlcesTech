@@ -94,7 +94,7 @@ const onPresetClick = (preset) => {
       </button>
 
       <a
-        href="#servicios"
+        href="/servicios"
         class="btn btn-alces-outline d-inline-flex align-items-center gap-2"
         @click.prevent="navigateTo('servicios')"
       >

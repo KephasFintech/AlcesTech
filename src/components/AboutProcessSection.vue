@@ -29,18 +29,14 @@ const onStepClick = (step) => {
         <p class="fw-semibold text-dark small mb-3">
           {{ aboutMeContent.role }}
         </p>
-        <div class="founders-block pt-3">
-          <span class="founders-label d-block mb-2">EQUIPO FUNDADOR</span>
-          <div class="d-flex flex-wrap align-items-center gap-3">
-            <div
-              v-for="founder in aboutMeContent.founders"
-              :key="founder.name"
-              class="founder-row d-flex align-items-center gap-2"
-            >
-              <span class="founder-monogram" aria-hidden="true">{{ founder.initials }}</span>
+        <div class="founders-signature mt-3 pt-3">
+          <span class="founders-label d-block mb-1">FUNDADO POR</span>
+          <p class="founders-names mb-0">
+            <template v-for="(founder, idx) in aboutMeContent.founders" :key="founder.name">
               <span class="founder-name">{{ founder.name }}</span>
-            </div>
-          </div>
+              <span v-if="idx < aboutMeContent.founders.length - 1" class="founder-sep" aria-hidden="true">/</span>
+            </template>
+          </p>
         </div>
       </div>
 
@@ -99,37 +95,28 @@ const onStepClick = (step) => {
   letter-spacing: 0.08em;
 }
 
-.founders-block {
+.founders-signature {
   border-top: 1px solid #e4e4e7;
 }
 
 .founders-label {
   font-size: 0.66rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   color: #71717a;
 }
 
-.founder-monogram {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #09090b;
-  color: #00b8ff;
+.founders-names {
   font-family: var(--font-display);
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #09090b;
+  letter-spacing: -0.01em;
 }
 
-.founder-name {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #09090b;
-  line-height: 1.2;
+.founder-sep {
+  color: #009ce0;
+  margin: 0 10px;
+  font-weight: 500;
 }
 </style>

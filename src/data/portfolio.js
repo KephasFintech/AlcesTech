@@ -68,6 +68,7 @@ export const aboutMeContent = {
   eyebrow: 'SOBRE NOSOTROS',
   headline: 'Somos Alces Tech',
   role: 'Equipo de Ingeniería en Informática, Desarrollo Full-Stack y Arquitectura de Infraestructura.',
+  founders: ['José Pinto', 'Argimiro Rodríguez'],
   paragraphs: [
     'Nuestro enfoque combina la ingeniería de software con la administración de sistemas reales. Hemos diseñado desde plataformas SaaS multi-tenant y sistemas de gestión educativa/financiera, hasta flujos de ventas automatizados con inteligencia artificial y servidores de alta concurrencia.',
     'Nuestro trabajo no termina cuando el código está listo: nos aseguramos de que la base de datos esté normalizada, las APIs respondan en milisegundos y el servidor soporte la carga sin sorpresas.',
@@ -112,12 +113,6 @@ export const workProcess = [
 export const CONTACT_EMAIL = 'alcestech@alcestech.dev';
 
 export const contactMethods = [
-  {
-    icon: 'bi-people-fill',
-    label: 'Equipo',
-    value: 'José Pinto & Argimiro Rodríguez',
-    isStatic: true,
-  },
   {
     href: 'mailto:alcestech@alcestech.dev',
     icon: 'bi-envelope-fill',

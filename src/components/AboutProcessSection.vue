@@ -26,9 +26,19 @@ const onStepClick = (step) => {
         <h2 class="h2 fw-bold text-dark mb-2" style="letter-spacing: -0.02em">
           {{ aboutMeContent.headline }}
         </h2>
-        <p class="fw-semibold text-dark small mb-0">
+        <p class="fw-semibold text-dark small mb-3">
           {{ aboutMeContent.role }}
         </p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span
+            v-for="founder in aboutMeContent.founders"
+            :key="founder"
+            class="founder-chip"
+          >
+            <i class="bi bi-person-check-fill"></i>
+            {{ founder }}
+          </span>
+        </div>
       </div>
 
       <div class="col-lg-7 d-flex flex-column justify-content-center gap-2">
@@ -84,5 +94,23 @@ const onStepClick = (step) => {
   font-weight: 800;
   color: #009ce0;
   letter-spacing: 0.08em;
+}
+
+.founder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  color: #09090b;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.founder-chip i {
+  color: #009ce0;
+  font-size: 0.82rem;
 }
 </style>

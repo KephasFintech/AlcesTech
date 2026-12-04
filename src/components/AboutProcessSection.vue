@@ -29,15 +29,21 @@ const onStepClick = (step) => {
         <p class="fw-semibold text-dark small mb-3">
           {{ aboutMeContent.role }}
         </p>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <span
-            v-for="founder in aboutMeContent.founders"
-            :key="founder"
-            class="founder-chip"
-          >
-            <i class="bi bi-person-check-fill"></i>
-            {{ founder }}
-          </span>
+        <div class="founders-block pt-3">
+          <span class="founders-label d-block mb-2">CO-FUNDADORES</span>
+          <div class="d-flex flex-column gap-2">
+            <div
+              v-for="founder in aboutMeContent.founders"
+              :key="founder.name"
+              class="founder-row d-flex align-items-center gap-3"
+            >
+              <span class="founder-monogram" aria-hidden="true">{{ founder.initials }}</span>
+              <div>
+                <div class="founder-name">{{ founder.name }}</div>
+                <div class="founder-role">{{ founder.role }}</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -96,21 +102,43 @@ const onStepClick = (step) => {
   letter-spacing: 0.08em;
 }
 
-.founder-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #f4f4f5;
-  border: 1px solid #e4e4e7;
-  color: #09090b;
-  font-size: 0.78rem;
-  font-weight: 600;
+.founders-block {
+  border-top: 1px solid #e4e4e7;
 }
 
-.founder-chip i {
-  color: #009ce0;
-  font-size: 0.82rem;
+.founders-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #71717a;
+}
+
+.founder-monogram {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #09090b;
+  color: #00b8ff;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.founder-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #09090b;
+  line-height: 1.2;
+}
+
+.founder-role {
+  font-size: 0.74rem;
+  color: #71717a;
+  line-height: 1.3;
 }
 </style>

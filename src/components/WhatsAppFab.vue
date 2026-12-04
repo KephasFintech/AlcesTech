@@ -11,7 +11,7 @@ const {
   isConsultationMode,
   isCartOpen,
   toggleModule,
-  whatsappUrl,
+  openWhatsApp,
 } = useProjectBuilder();
 const { navigateTo } = useNavigation();
 
@@ -23,7 +23,7 @@ const onSendWhatsApp = () => {
     return;
   }
   formError.value = '';
-  window.open(whatsappUrl.value, '_blank', 'noopener,noreferrer');
+  openWhatsApp();
 };
 </script>
 

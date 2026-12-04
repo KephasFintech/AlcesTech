@@ -5,10 +5,27 @@ const selectedIds = ref(['web-site', 'admin-panel', 'cloud-vps']);
 const clientName = ref('');
 const businessType = ref('');
 const preferredTime = ref('');
-const assignedWhatsappNumber =
-  WHATSAPP_CONTACTS[Math.floor(Math.random() * WHATSAPP_CONTACTS.length)]?.number ||
-  WHATSAPP_NUMBER;
-const selectedWhatsappNumber = ref(assignedWhatsappNumber);
+const STORAGE_KEY = 'alces_wa_rr_idx';
+
+const getNextRoundRobinIndex = () => {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const nextIdx =
+      stored === null
+        ? Math.floor(Math.random() * WHATSAPP_CONTACTS.length)
+        : (Number(stored) + 1) % WHATSAPP_CONTACTS.length;
+    window.localStorage.setItem(STORAGE_KEY, String(nextIdx));
+    return nextIdx;
+  } catch {
+    return Math.floor(Math.random() * WHATSAPP_CONTACTS.length);
+  }
+};
+
+const currentWaIndex = ref(getNextRoundRobinIndex());
+const selectedWhatsappNumber = computed(
+  () => WHATSAPP_CONTACTS[currentWaIndex.value]?.number || WHATSAPP_NUMBER
+);
 const isConsultationMode = ref(false);
 const isCartOpen = ref(false);
 
@@ -73,10 +90,20 @@ export function useProjectBuilder() {
 
   const whatsappUrl = computed(() => buildWhatsAppUrl(selectedWhatsappNumber.value));
 
+  const rotateWhatsAppContact = () => {
+    currentWaIndex.value = getNextRoundRobinIndex();
+  };
+
+  const openWhatsApp = () => {
+    const url = buildWhatsAppUrl(selectedWhatsappNumber.value);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    rotateWhatsAppContact();
+  };
+
   const openWhatsAppOrCart = () => {
     isConsultationMode.value = false;
     if (clientName.value.trim() && businessType.value.trim()) {
-      window.open(whatsappUrl.value, '_blank', 'noopener,noreferrer');
+      openWhatsApp();
     } else {
       isCartOpen.value = true;
     }
@@ -98,6 +125,7 @@ export function useProjectBuilder() {
     startConsultation,
     buildWhatsAppUrl,
     whatsappUrl,
+    openWhatsApp,
     openWhatsAppOrCart,
   };
 }

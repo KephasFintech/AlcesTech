@@ -42,19 +42,6 @@ const onStepClick = (step) => {
             </div>
           </div>
         </div>
-        <div class="founders-block pt-3">
-          <span class="founders-label d-block mb-2">EQUIPO FUNDADOR</span>
-          <div class="d-flex flex-wrap align-items-center gap-3">
-            <div
-              v-for="founder in aboutMeContent.founders"
-              :key="founder.name"
-              class="founder-row d-flex align-items-center gap-2"
-            >
-              <span class="founder-monogram" aria-hidden="true">{{ founder.initials }}</span>
-              <span class="founder-name">{{ founder.name }}</span>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div class="col-lg-7 d-flex flex-column justify-content-center gap-2">
@@ -110,40 +97,6 @@ const onStepClick = (step) => {
   font-weight: 800;
   color: #009ce0;
   letter-spacing: 0.08em;
-}
-
-.founders-block {
-  border-top: 1px solid #e4e4e7;
-}
-
-.founders-label {
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #71717a;
-}
-
-.founder-monogram {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #09090b;
-  color: #00b8ff;
-  font-family: var(--font-display);
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.founder-name {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #09090b;
-  line-height: 1.2;
 }
 
 .founders-block {

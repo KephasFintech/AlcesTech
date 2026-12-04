@@ -113,6 +113,12 @@ export const CONTACT_EMAIL = 'alcestech@alcestech.dev';
 
 export const contactMethods = [
   {
+    icon: 'bi-people-fill',
+    label: 'Equipo',
+    value: 'José Pinto & Argimiro Rodríguez',
+    isStatic: true,
+  },
+  {
     href: 'mailto:alcestech@alcestech.dev',
     icon: 'bi-envelope-fill',
     label: 'Correo',
@@ -124,7 +130,7 @@ export const contactMethods = [
     isWhatsApp: true,
     icon: 'bi-whatsapp',
     label: 'WhatsApp',
-    value: '+58 412-0212878 / 0412-2608533',
+    value: 'Atención directa',
     external: true,
   },
 ];

@@ -131,23 +131,34 @@ const handleSubmit = async () => {
           </div>
         </div>
 
-        <!-- Direct Links (Only Email + WhatsApp, focused on sales) -->
+        <!-- Direct Links (Team + Email + WhatsApp, no public phone numbers) -->
         <div class="contact-links-list">
-          <a
-            v-for="method in contactMethods"
-            :key="method.label"
-            :href="method.isWhatsApp ? whatsappUrl : method.href"
-            :target="method.external ? '_blank' : undefined"
-            :rel="method.external ? 'noopener noreferrer' : undefined"
-            class="contact-link-row d-flex align-items-center justify-content-between py-2 text-decoration-none"
-            @click="method.isWhatsApp ? ($event.preventDefault(), openWhatsApp()) : undefined"
-          >
-            <span class="d-flex align-items-center gap-2 small text-dark fw-medium">
-              <i class="bi text-secondary" :class="method.icon"></i>
-              {{ method.label }}
-            </span>
-            <span class="small text-secondary">{{ method.value }}</span>
-          </a>
+          <template v-for="method in contactMethods" :key="method.label">
+            <div
+              v-if="method.isStatic"
+              class="contact-link-row d-flex align-items-center justify-content-between py-2"
+            >
+              <span class="d-flex align-items-center gap-2 small text-dark fw-medium">
+                <i class="bi text-secondary" :class="method.icon"></i>
+                {{ method.label }}
+              </span>
+              <span class="small text-secondary">{{ method.value }}</span>
+            </div>
+            <a
+              v-else
+              :href="method.isWhatsApp ? whatsappUrl : method.href"
+              :target="method.external ? '_blank' : undefined"
+              :rel="method.external ? 'noopener noreferrer' : undefined"
+              class="contact-link-row d-flex align-items-center justify-content-between py-2 text-decoration-none"
+              @click="method.isWhatsApp ? ($event.preventDefault(), openWhatsApp()) : undefined"
+            >
+              <span class="d-flex align-items-center gap-2 small text-dark fw-medium">
+                <i class="bi text-secondary" :class="method.icon"></i>
+                {{ method.label }}
+              </span>
+              <span class="small text-secondary">{{ method.value }}</span>
+            </a>
+          </template>
         </div>
       </div>
 

@@ -17,7 +17,7 @@ const props = defineProps({
   },
 });
 
-const { selectedModules, isSelected, toggleModule, openWhatsAppOrCart } = useProjectBuilder();
+const { selectedModules, isCartOpen, isSelected, toggleModule, openWhatsAppOrCart } = useProjectBuilder();
 const {
   isSoundEnabled,
   hasUserInteracted,
@@ -36,6 +36,8 @@ const {
   dialogueText,
   isTourActive,
   miniBubbleSignal,
+  isLiftingWhatsApp,
+  handScreenPos,
   speakDialogue,
   previewDialogue,
   nextSalesPitch,
@@ -57,14 +59,107 @@ const energyFlows = ref([]);
 const surgeKey = ref(0);
 const showMiniBubble = ref(false);
 const isMobilePeeking = ref(false);
+const waChoreoPhase = ref('home'); // 'home' | 'to-wa' | 'lifting' | 'returning'
+const miniFacingY = ref(null);
 let flowSeq = 0;
 let homePokeIndex = 0;
 let autoPitchInterval = null;
 let miniHideTimer = null;
 let mobilePeekIntroTimer = null;
+let waChoreoTimers = [];
+let waChoreoInterval = null;
 let stageResizeObserver = null;
 let mobileMql = null;
 let onMobileChange = null;
+
+const clearWaChoreo = (resetToIdle = false) => {
+  const wasActive = waChoreoPhase.value !== 'home';
+  waChoreoTimers.forEach((t) => clearTimeout(t));
+  waChoreoTimers = [];
+  isLiftingWhatsApp.value = false;
+  handScreenPos.value = null;
+  waChoreoPhase.value = 'home';
+  miniFacingY.value = null;
+  if (resetToIdle && (wasActive || mascotAnimation.value === 'run' || mascotAnimation.value === 'lift')) {
+    speakDialogue('¡Excelente! Completa tus datos y te respondemos por WhatsApp.', 'Alces Tech', 'idle', false);
+  }
+};
+
+const runWhatsAppLiftChoreo = () => {
+  if (!props.mini || isMobile.value || isTourActive.value || isCartOpen.value) return;
+  if (waChoreoPhase.value !== 'home') return;
+
+  clearWaChoreo();
+  showMiniBubble.value = false;
+
+  // Phase 1: Turn right & run across to the WhatsApp button
+  waChoreoPhase.value = 'to-wa';
+  miniFacingY.value = 1.25;
+  speakDialogue('¡Allá voy por WhatsApp!', 'Alcito', 'run', false);
+
+  waChoreoTimers.push(
+    setTimeout(() => {
+      if (!props.mini || isCartOpen.value) {
+        clearWaChoreo();
+        return;
+      }
+      // Phase 2: Face right toward the WhatsApp button so his hands reach right onto it
+      waChoreoPhase.value = 'lifting';
+      miniFacingY.value = 1.05;
+      speakDialogue(
+        '¡Aquí tienes WhatsApp! Toca el botón verde y cotizamos tu proyecto.',
+        'Atención directa',
+        'lift',
+        false
+      );
+
+      // Lock the green WhatsApp button directly to Alcito's 3D hands as he grabs and lifts
+      waChoreoTimers.push(
+        setTimeout(() => {
+          if (waChoreoPhase.value === 'lifting' && !isCartOpen.value) {
+            isLiftingWhatsApp.value = true;
+            miniFacingY.value = 0.25;
+            flashMiniBubble(3400);
+          }
+        }, 850)
+      );
+
+      // Phase 3: Gently release button back to its spot, then turn left & run back home
+      waChoreoTimers.push(
+        setTimeout(() => {
+          isLiftingWhatsApp.value = false;
+          handScreenPos.value = null;
+          showMiniBubble.value = false;
+
+          waChoreoTimers.push(
+            setTimeout(() => {
+              if (!props.mini || isCartOpen.value) {
+                clearWaChoreo();
+                return;
+              }
+              waChoreoPhase.value = 'returning';
+              miniFacingY.value = -1.25;
+              speakDialogue('¡Volviendo a mi puesto!', 'Alcito', 'run', false);
+
+              waChoreoTimers.push(
+                setTimeout(() => {
+                  waChoreoPhase.value = 'home';
+                  miniFacingY.value = null;
+                  speakDialogue(
+                    '¿Listo para arrancar? Toca cualquier servicio o escríbenos por WhatsApp.',
+                    'Alces Tech',
+                    'idle',
+                    false
+                  );
+                }, 1900)
+              );
+            }, 600)
+          );
+        }, 4700)
+      );
+    }, 1900)
+  );
+};
 
 const setBtnRef = (id, el) => {
   if (el) btnRefs.value[id] = el;
@@ -206,6 +301,7 @@ watch(
   ([isMini, mobile]) => {
     if (mobilePeekIntroTimer) clearTimeout(mobilePeekIntroTimer);
     isMobilePeeking.value = false;
+    clearWaChoreo(true);
     if (isMini && mobile) {
       // Peek in briefly 4.5s after opening an inner page on mobile
       mobilePeekIntroTimer = setTimeout(() => {
@@ -214,9 +310,22 @@ watch(
           flashMiniBubble(5500);
         }
       }, 4500);
+    } else if (isMini && !mobile) {
+      // Desktop inner page: run over and proudly lift the WhatsApp button shortly after entering
+      waChoreoTimers.push(
+        setTimeout(() => {
+          runWhatsAppLiftChoreo();
+        }, 2200)
+      );
     }
   }
 );
+
+watch(isCartOpen, (open) => {
+  if (open) {
+    clearWaChoreo(true);
+  }
+});
 
 onMounted(() => {
   if (typeof window !== 'undefined') {
@@ -243,10 +352,25 @@ onMounted(() => {
       return;
     }
 
-    // On inner pages: rotate sales pitches
+    // On inner pages: rotate sales pitches (skip if currently running the WhatsApp lift)
+    if (waChoreoPhase.value !== 'home') return;
     nextSalesPitch(false);
     flashMiniBubble(isMobile.value ? 5500 : 6000);
   }, 12000);
+
+  waChoreoInterval = setInterval(() => {
+    if (props.mini && !isMobile.value && waChoreoPhase.value === 'home' && !isCartOpen.value) {
+      runWhatsAppLiftChoreo();
+    }
+  }, 28000);
+
+  if (props.mini && !isMobile.value) {
+    waChoreoTimers.push(
+      setTimeout(() => {
+        runWhatsAppLiftChoreo();
+      }, 2200)
+    );
+  }
 });
 
 onUnmounted(() => {
@@ -254,7 +378,9 @@ onUnmounted(() => {
     mobileMql.removeEventListener('change', onMobileChange);
   }
   stageResizeObserver?.disconnect();
+  clearWaChoreo();
   if (autoPitchInterval) clearInterval(autoPitchInterval);
+  if (waChoreoInterval) clearInterval(waChoreoInterval);
   if (miniHideTimer) clearTimeout(miniHideTimer);
   if (mobilePeekIntroTimer) clearTimeout(mobilePeekIntroTimer);
 });
@@ -354,6 +480,8 @@ const onBubbleClick = () => {
       'is-mobile-full': !mini && isMobile,
       'is-mobile-peek': mini && isMobile,
       'peek-visible': mini && isMobile && (isMobilePeeking || isTourActive),
+      'wa-at-right': mini && !isMobile && (waChoreoPhase === 'to-wa' || waChoreoPhase === 'lifting'),
+      'wa-moving': mini && !isMobile && (waChoreoPhase === 'to-wa' || waChoreoPhase === 'returning'),
     }"
     ref="stageRef"
     aria-label="Escenario 3D de Alces Tech"
@@ -382,7 +510,7 @@ const onBubbleClick = () => {
         role="button"
         tabindex="0"
         aria-live="polite"
-        title="Toca para escuchar a Alces"
+        title="Toca para escuchar a Alcito"
         @click="onBubbleClick"
         @keydown.enter.prevent="onBubbleClick"
       >
@@ -450,6 +578,8 @@ const onBubbleClick = () => {
             :auto-return-idle="autoReturnIdle"
             :mini="true"
             :offset-left="false"
+            :facing-y="miniFacingY"
+            :track-hands="waChoreoPhase === 'lifting'"
             :paused="isMobile && !isMobilePeeking && !isTourActive"
             @poke="onMascotPoke"
             @base-position="onBasePosition"
@@ -495,7 +625,7 @@ const onBubbleClick = () => {
           @click="startTour"
         >
           <i class="bi bi-compass-fill"></i>
-          Recorrido guiado con Alces
+          Recorrido guiado con Alcito
         </button>
         <button
           v-else
@@ -647,6 +777,20 @@ const onBubbleClick = () => {
   pointer-events: none;
   align-items: flex-end;
   justify-content: flex-start;
+  transform: translateX(0);
+  transition: transform 1.85s linear;
+}
+
+.persistent-stage.is-mini.wa-at-right {
+  transform: translateX(calc(100vw - 178px));
+}
+
+.persistent-stage.is-mini.wa-at-right .speech-bubble.mini-bubble {
+  transform: translate(-155px, -24px);
+}
+
+.persistent-stage.is-mini.wa-at-right .speech-bubble.mini-bubble::after {
+  left: 78%;
 }
 
 .persistent-stage.is-mini .speech-bubble.mini-bubble {

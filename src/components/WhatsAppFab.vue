@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useProjectBuilder } from '@/composables/useProjectBuilder';
 import { useNavigation } from '@/composables/useNavigation';
+import { useMascotStage } from '@/composables/useMascotStage';
 
 const {
   selectedModules,
@@ -14,6 +15,21 @@ const {
   openWhatsApp,
 } = useProjectBuilder();
 const { navigateTo } = useNavigation();
+const { isLiftingWhatsApp, handScreenPos } = useMascotStage();
+
+const fabLiftStyle = computed(() => {
+  if (!isLiftingWhatsApp.value || isCartOpen.value || !handScreenPos.value || typeof window === 'undefined') {
+    return undefined;
+  }
+  const homeX = window.innerWidth - 24 - 28;
+  const homeY = window.innerHeight - 24 - 28;
+  const dx = handScreenPos.value.x - homeX;
+  const dy = handScreenPos.value.y - homeY;
+  return {
+    transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.78)`,
+    transition: 'none',
+  };
+});
 
 const formError = ref('');
 
@@ -160,6 +176,8 @@ const onSendWhatsApp = () => {
     <button
       type="button"
       class="whatsapp-fab"
+      :class="{ 'is-lifted': isLiftingWhatsApp && !isCartOpen }"
+      :style="fabLiftStyle"
       :aria-expanded="String(isCartOpen)"
       aria-label="Ver resumen de tu proyecto y cotizar por WhatsApp"
       title="Ver tu proyecto y cotizar"
@@ -286,7 +304,11 @@ const onSendWhatsApp = () => {
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 12px 26px rgba(37, 211, 102, 0.35);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.whatsapp-fab.is-lifted {
+  box-shadow: 0 20px 36px rgba(37, 211, 102, 0.55), 0 0 0 6px rgba(0, 184, 255, 0.28);
 }
 
 .whatsapp-fab:hover {

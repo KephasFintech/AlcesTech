@@ -27,7 +27,7 @@ const onPresetClick = (preset) => {
     speakDialogue(
       '¡Tranquilo! No necesitas saber qué elegir. Agendemos una cita breve y definimos juntos qué necesita tu negocio.',
       'Cita de asesoría',
-      'hablando'
+      'agree'
     );
     return;
   }

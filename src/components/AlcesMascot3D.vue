@@ -2,6 +2,9 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { useMascotStage } from '@/composables/useMascotStage';
+
+const { handScreenPos } = useMascotStage();
 
 const props = defineProps({
   animation: {
@@ -29,6 +32,14 @@ const props = defineProps({
     default: false,
   },
   paused: {
+    type: Boolean,
+    default: false,
+  },
+  facingY: {
+    type: Number,
+    default: null,
+  },
+  trackHands: {
     type: Boolean,
     default: false,
   },
@@ -60,6 +71,11 @@ let resizeObserver = null;
 let targetRotY = 0;
 let isTabHidden = false;
 let visibilityHandler = null;
+let leftHandBone = null;
+let rightHandBone = null;
+const tmpLeftHand = new THREE.Vector3();
+const tmpRightHand = new THREE.Vector3();
+const tmpMidHand = new THREE.Vector3();
 
 const playAnimation = (name, returnToIdleAfterMs = 0) => {
   if (!mixer || !Object.keys(actions).length) return;
@@ -100,6 +116,11 @@ watch(
       clap: 2400,
       hablando: 3400,
       frustrated_01: 2400,
+      greet_01: 2600,
+      wave_goodbye_02: 3400,
+      agree: 2400,
+      lift: 5400,
+      run: 0,
       depressed: 0,
       idle: 0,
     };
@@ -414,7 +435,7 @@ onMounted(() => {
 
   const loader = new GLTFLoader();
   loader.load(
-    '/models/alces.glb',
+    '/models/alcito.glb',
     (gltf) => {
       const model = gltf.scene;
 
@@ -434,14 +455,39 @@ onMounted(() => {
       model.position.y -= box.min.y;
 
       modelGroup.add(model);
-      attachShirtPrint(model);
+      leftHandBone = null;
+      rightHandBone = null;
+      model.traverse((obj) => {
+        if (!leftHandBone && /lefthand$/i.test(obj.name)) leftHandBone = obj;
+        if (!rightHandBone && /righthand$/i.test(obj.name)) rightHandBone = obj;
+      });
 
       if (gltf.animations && gltf.animations.length) {
         mixer = new THREE.AnimationMixer(model);
         gltf.animations.forEach((clip) => {
           actions[clip.name] = mixer.clipAction(clip);
         });
-        playAnimation(props.animation || 'hablando', 3600);
+
+        // Clean semantic aliases for the merged Alcito 3D clips
+        const liftClip = gltf.animations.find((c) =>
+          c.name.toLowerCase().includes('lift')
+        );
+        if (liftClip) {
+          actions.lift = actions[liftClip.name];
+        }
+        if (!actions.idle) {
+          actions.idle =
+            actions.standing_relax ||
+            actions.agree ||
+            actions.greet_01 ||
+            actions.hablando ||
+            Object.values(actions)[0];
+        }
+
+        const initialAnim = actions.wave_goodbye_02
+          ? 'wave_goodbye_02'
+          : props.animation || 'hablando';
+        playAnimation(initialAnim, 3400);
       }
 
       isLoading.value = false;
@@ -468,7 +514,23 @@ onMounted(() => {
     const delta = Math.min(clock.getDelta(), 0.05);
     if (mixer) mixer.update(delta);
     if (modelGroup) {
-      modelGroup.rotation.y += (targetRotY - modelGroup.rotation.y) * 0.06;
+      const desiredY = props.facingY !== null ? props.facingY : targetRotY;
+      const lerpSpeed = props.facingY !== null ? 0.16 : 0.06;
+      modelGroup.rotation.y += (desiredY - modelGroup.rotation.y) * lerpSpeed;
+    }
+    if (props.trackHands && leftHandBone && rightHandBone && containerRef.value && camera) {
+      modelGroup.updateMatrixWorld(true);
+      leftHandBone.getWorldPosition(tmpLeftHand);
+      rightHandBone.getWorldPosition(tmpRightHand);
+      tmpMidHand.addVectors(tmpLeftHand, tmpRightHand).multiplyScalar(0.5);
+      // Offset above head/antlers (model height is 2.05) so the WhatsApp button never covers Alcito's face
+      tmpMidHand.y += 0.78;
+      tmpMidHand.project(camera);
+      const rect = containerRef.value.getBoundingClientRect();
+      handScreenPos.value = {
+        x: rect.left + (tmpMidHand.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-tmpMidHand.y * 0.5 + 0.5) * rect.height,
+      };
     }
     if (fiberGroup) {
       if (surgeEnergy > 0.005) {

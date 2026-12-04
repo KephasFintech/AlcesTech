@@ -2,16 +2,18 @@ import { ref, watch } from 'vue';
 import { useMascotAudio } from '@/composables/useMascotAudio';
 import { useNavigation } from '@/composables/useNavigation';
 
-const mascotAnimation = ref('hablando');
+const mascotAnimation = ref('wave_goodbye_02');
 const autoReturnIdle = ref(true);
 const reactionKey = ref(0);
 const isSpeaking = ref(false);
 const dialogueTag = ref('Alces Tech');
 const dialogueText = ref(
-  '¡Hola! Soy Alces 👋 Elige lo que necesita tu negocio y te armamos tu proyecto.'
+  '¡Hola! Soy Alcito, tu asistente en Alces Tech. Estoy aquí para acompañarte paso a paso y ayudarte a dar forma a la solución ideal para tu negocio.'
 );
 const isTourActive = ref(false);
 const miniBubbleSignal = ref(0);
+const isLiftingWhatsApp = ref(false);
+const handScreenPos = ref(null);
 
 const salesPitches = [
   {
@@ -102,7 +104,7 @@ export function useMascotStage() {
       speak(text, {
         onStart: () => {
           if (mySeq !== speechSeq) return;
-          if (introAnim === 'clap') {
+          if (introAnim === 'clap' || introAnim === 'agree') {
             followUpTimer = setTimeout(() => {
               if (mySeq === speechSeq && isSpeaking.value) {
                 setMascotAnim('hablando', true);
@@ -190,8 +192,8 @@ export function useMascotStage() {
       if (page === 'inicio') {
         dialogueTag.value = 'Alces Tech';
         dialogueText.value =
-          '¡Hola! Soy Alces 👋 Elige lo que necesita tu negocio en el arco o en las bases rápidas y te armamos tu proyecto.';
-        setMascotAnim('hablando', false);
+          '¡Qué gusto tenerte de vuelta! Soy Alcito; dime qué necesita tu negocio en el arco o en las bases rápidas y lo estructuramos juntos.';
+        setMascotAnim('wave_goodbye_02', false);
       } else {
         nextSalesPitch(false);
       }
@@ -207,6 +209,8 @@ export function useMascotStage() {
     dialogueText,
     isTourActive,
     miniBubbleSignal,
+    isLiftingWhatsApp,
+    handScreenPos,
     speakDialogue,
     previewDialogue,
     nextSalesPitch,

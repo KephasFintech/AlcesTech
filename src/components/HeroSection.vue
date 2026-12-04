@@ -11,12 +11,12 @@ const { playPresetSound } = useMascotAudio();
 const { speakDialogue } = useMascotStage();
 const { navigateTo } = useNavigation();
 
-const activePresetId = ref('presence');
+const activePresetId = ref(null);
 const hoveredPresetId = ref(null);
 
 const displayedPreset = computed(() => {
   const id = hoveredPresetId.value || activePresetId.value;
-  return projectPresets.find((p) => p.id === id) || projectPresets[0];
+  return id ? projectPresets.find((p) => p.id === id) || null : null;
 });
 
 const onPresetClick = (preset) => {
@@ -75,9 +75,11 @@ const onPresetClick = (preset) => {
           {{ preset.label }}
         </button>
       </div>
-      <p v-if="displayedPreset" class="preset-hint mb-0 mt-2">
+      <p class="preset-hint mb-0 mt-2">
         <i class="bi bi-info-circle-fill me-1"></i>
-        <span>{{ displayedPreset.hint }}</span>
+        <span>
+          {{ displayedPreset ? displayedPreset.hint : 'Selecciona una base rápida o elige módulos individuales en el arco.' }}
+        </span>
       </p>
     </div>
 

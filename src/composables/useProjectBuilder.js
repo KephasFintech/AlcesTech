@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue';
 import { builderModules, WHATSAPP_CONTACTS, WHATSAPP_NUMBER } from '@/data/portfolio';
 
-const selectedIds = ref(['web-site', 'admin-panel', 'cloud-vps']);
+const selectedIds = ref([]);
 const clientName = ref('');
 const businessType = ref('');
 const preferredTime = ref('');

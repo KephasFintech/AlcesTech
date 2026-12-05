@@ -7,7 +7,6 @@ import chamaHomeImg from '@/assets/projects/chama-home.jpg';
 import chamaPosImg from '@/assets/projects/chama-pos.jpg';
 import chamaScannerImg from '@/assets/projects/chama-scanner.jpg';
 import chamaAgentImg from '@/assets/projects/chama-agent.jpg';
-import cajavueImg from '@/assets/projects/cajavue.jpg';
 
 export const WHATSAPP_CONTACTS = [
   { id: 'dev1', label: 'WhatsApp 1', display: '0412-0212878', number: '584120212878' },
@@ -347,30 +346,6 @@ export const portfolioProjects = [
         ],
         images: [
           { src: chamaAgentImg, alt: 'Agente con inteligencia artificial recomendando productos en WhatsApp' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'cajavue',
-    num: '03',
-    sector: 'FINANZAS · SISTEMA INTERNO',
-    title: 'CajaVue — Control de Caja Multimoneda',
-    description:
-      'Sistema administrativo privado diseñado para operar cajas multimoneda con control de tasas de cambio, contrapartes, flujo de caja y auditoría.',
-    outcome: 'Control financiero centralizado, trazabilidad completa y cero errores manuales.',
-    simpleSummary:
-      'Desarrollamos este sistema interno de alta seguridad para administrar cuentas, tasas de cambio, transacciones y auditoría completa en operaciones multimoneda.',
-    tags: ['Vue.js', 'Multimoneda', 'Auditoría', 'Uso Interno'],
-    liveUrl: null,
-    views: [
-      {
-        id: 'cv-main',
-        label: 'Sistema Central',
-        kind: 'desktop',
-        caption: 'Módulos de dashboard, transacciones, tasas de cambio, flujo de caja y auditoría',
-        images: [
-          { src: cajavueImg, alt: 'Menú principal del sistema financiero CajaVue' },
         ],
       },
     ],

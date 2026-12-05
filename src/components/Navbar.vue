@@ -13,6 +13,7 @@ const isMenuOpen = ref(false);
 const links = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'servicios', label: 'Servicios' },
+  { id: 'proyectos', label: 'Proyectos' },
   { id: 'nosotros', label: 'Nosotros' },
   { id: 'contacto', label: 'Contacto' },
 ];

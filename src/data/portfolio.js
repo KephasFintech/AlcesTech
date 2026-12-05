@@ -1,3 +1,14 @@
+import pjDashboardImg from '@/assets/projects/pj-dashboard.jpg';
+import pjMovementsImg from '@/assets/projects/pj-movements.jpg';
+import pjLoginImg from '@/assets/projects/pj-login.jpg';
+import pjAppImg from '@/assets/projects/pj-app.jpg';
+import pjBotImg from '@/assets/projects/pj-bot.jpg';
+import chamaHomeImg from '@/assets/projects/chama-home.jpg';
+import chamaPosImg from '@/assets/projects/chama-pos.jpg';
+import chamaScannerImg from '@/assets/projects/chama-scanner.jpg';
+import chamaAgentImg from '@/assets/projects/chama-agent.jpg';
+import cajavueImg from '@/assets/projects/cajavue.jpg';
+
 export const WHATSAPP_CONTACTS = [
   { id: 'dev1', label: 'WhatsApp 1', display: '0412-0212878', number: '584120212878' },
   { id: 'dev2', label: 'WhatsApp 2', display: '0412-2608533', number: '584122608533' },
@@ -68,10 +79,7 @@ export const aboutMeContent = {
   eyebrow: 'SOBRE NOSOTROS',
   headline: 'Somos Alces Tech',
   role: 'Equipo de Ingeniería en Informática, Desarrollo Full-Stack y Arquitectura de Infraestructura.',
-  founders: [
-    { initials: 'AR', name: 'Argimiro Rodríguez' },
-    { initials: 'JP', name: 'José Pinto' },
-  ],
+
   paragraphs: [
     'Nuestro enfoque combina la ingeniería de software con la administración de sistemas reales. Hemos diseñado desde plataformas SaaS multi-tenant y sistemas de gestión educativa/financiera, hasta flujos de ventas automatizados con inteligencia artificial y servidores de alta concurrencia.',
     'Nuestro trabajo no termina cuando el código está listo: nos aseguramos de que la base de datos esté normalizada, las APIs respondan en milisegundos y el servidor soporte la carga sin sorpresas.',
@@ -243,4 +251,128 @@ export const contactHighlights = [
   { icon: 'bi-code-square', label: 'Desarrollo + Servidores' },
   { icon: 'bi-lightning-charge-fill', label: 'Rápido y estable 24/7' },
   { icon: 'bi-shield-check', label: 'Trato directo' },
+];
+
+export const portfolioProjects = [
+  {
+    id: 'proyecto-jose',
+    num: '01',
+    sector: 'FINTECH · ECOSISTEMA COMPLETO',
+    title: 'Proyecto José — Asistente Financiero Multiplataforma',
+    description:
+      'Plataforma web, aplicación móvil y bot de WhatsApp sincronizados para controlar ingresos, egresos, presupuestos y saldos en tiempo real.',
+    outcome: 'Panel web, app móvil y registro de gastos por comando directo en WhatsApp.',
+    simpleSummary:
+      'Construimos este ecosistema financiero completo: el usuario ve reportes en la web, consulta su saldo en la app móvil y registra gastos en segundos enviando un mensaje al bot de WhatsApp.',
+    tags: ['Web SaaS', 'App Móvil', 'Bot WhatsApp', 'Tiempo Real'],
+    liveUrl: 'https://proyectojose.app/',
+    views: [
+      {
+        id: 'pj-web',
+        label: 'Panel Web',
+        kind: 'desktop',
+        caption: 'Dashboard financiero con métricas en vivo y filtros por período',
+        images: [
+          { src: pjDashboardImg, alt: 'Dashboard financiero de Proyecto José' },
+          { src: pjMovementsImg, alt: 'Historial de movimientos de Proyecto José' },
+        ],
+      },
+      {
+        id: 'pj-mobile',
+        label: 'App Móvil',
+        kind: 'mobile',
+        caption: 'App móvil con acceso biométrico y resumen de ingresos/egresos',
+        images: [
+          { src: pjAppImg, alt: 'Pantalla principal de la app móvil Proyecto José' },
+          { src: pjLoginImg, alt: 'Inicio de sesión biométrico de Proyecto José' },
+        ],
+      },
+      {
+        id: 'pj-bot',
+        label: 'Bot WhatsApp',
+        kind: 'mobile-single',
+        caption: 'Bot en WhatsApp para registrar gastos, ingresos y consultar saldos por comandos',
+        highlights: [
+          'Registro instantáneo con comandos (/gasto, /ingreso, /saldo)',
+          'Sincronización automática con la base de datos web y móvil',
+          'Disponible 24/7 sin abrir ninguna aplicación adicional',
+        ],
+        images: [
+          { src: pjBotImg, alt: 'Bot de WhatsApp de Proyecto José respondiendo comandos' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'la-chama-ecommerce',
+    num: '02',
+    sector: 'E-COMMERCE · POS MÓVIL & IA',
+    title: 'La Chama de los Rizos — Tienda, POS e Inteligencia Artificial',
+    description:
+      'Tienda online en producción conectada a una app móvil de Punto de Venta con escáner de códigos de barras y un agente IA vendedor en WhatsApp.',
+    outcome: 'Ventas web 24/7, cobro físico desde el celular y asesoría capilar automática por IA.',
+    simpleSummary:
+      'Integramos tienda online, una app móvil para facturar y escanear inventario en tienda física, y un agente con inteligencia artificial en WhatsApp que asesora clientes y recomienda productos.',
+    tags: ['E-commerce', 'POS Móvil', 'Escáner', 'Agente IA WhatsApp'],
+    liveUrl: 'https://www.lachamadelosrizos.com/',
+    views: [
+      {
+        id: 'chama-web',
+        label: 'Tienda Online',
+        kind: 'desktop',
+        caption: 'Tienda en línea con envíos nacionales y sincronización de inventario',
+        images: [
+          { src: chamaHomeImg, alt: 'Tienda online La Chama de los Rizos' },
+        ],
+      },
+      {
+        id: 'chama-pos',
+        label: 'App POS & Escáner',
+        kind: 'mobile',
+        caption: 'Facturación en tienda física y asignación rápida por cámara de códigos de barras',
+        images: [
+          { src: chamaPosImg, alt: 'App móvil Punto de Venta e inventario' },
+          { src: chamaScannerImg, alt: 'Asignación y escaneo de códigos de barras en inventario' },
+        ],
+      },
+      {
+        id: 'chama-ia',
+        label: 'Agente IA WhatsApp',
+        kind: 'mobile-single',
+        caption: 'Agente con IA que analiza fotos del cliente y recomienda productos del inventario',
+        highlights: [
+          'Analiza fotografías enviadas por el cliente en WhatsApp',
+          'Recomienda combinaciones exactas disponibles en stock',
+          'Atención personalizada en español y portugués 24/7',
+        ],
+        images: [
+          { src: chamaAgentImg, alt: 'Agente con inteligencia artificial recomendando productos en WhatsApp' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cajavue',
+    num: '03',
+    sector: 'FINANZAS · SISTEMA INTERNO',
+    title: 'CajaVue — Control de Caja Multimoneda',
+    description:
+      'Sistema administrativo privado diseñado para operar cajas multimoneda con control de tasas de cambio, contrapartes, flujo de caja y auditoría.',
+    outcome: 'Control financiero centralizado, trazabilidad completa y cero errores manuales.',
+    simpleSummary:
+      'Desarrollamos este sistema interno de alta seguridad para administrar cuentas, tasas de cambio, transacciones y auditoría completa en operaciones multimoneda.',
+    tags: ['Vue.js', 'Multimoneda', 'Auditoría', 'Uso Interno'],
+    liveUrl: null,
+    views: [
+      {
+        id: 'cv-main',
+        label: 'Sistema Central',
+        kind: 'desktop',
+        caption: 'Módulos de dashboard, transacciones, tasas de cambio, flujo de caja y auditoría',
+        images: [
+          { src: cajavueImg, alt: 'Menú principal del sistema financiero CajaVue' },
+        ],
+      },
+    ],
+  },
 ];

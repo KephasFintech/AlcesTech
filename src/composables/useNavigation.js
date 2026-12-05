@@ -1,10 +1,11 @@
 import { ref } from 'vue';
 
-const VALID_PAGES = ['inicio', 'servicios', 'nosotros', 'contacto'];
+const VALID_PAGES = ['inicio', 'servicios', 'proyectos', 'nosotros', 'contacto'];
 
 const PAGE_TITLES = {
   inicio: 'Alces Tech | Desarrollo de Software, SaaS, IA e Infraestructura Cloud',
   servicios: 'Servicios | Alces Tech',
+  proyectos: 'Proyectos | Alces Tech',
   nosotros: 'Nosotros | Alces Tech',
   contacto: 'Contacto | Alces Tech',
 };

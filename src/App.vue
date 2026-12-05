@@ -5,6 +5,7 @@ import { useNavigation } from '@/composables/useNavigation';
 import Navbar from '@/components/Navbar.vue';
 import HeroSection from '@/components/HeroSection.vue';
 import AboutSection from '@/components/AboutSection.vue';
+import ProjectsSection from '@/components/ProjectsSection.vue';
 import AboutProcessSection from '@/components/AboutProcessSection.vue';
 import ContactSection from '@/components/ContactSection.vue';
 import AlcesStage from '@/components/AlcesStage.vue';
@@ -15,6 +16,7 @@ const { currentPage } = useNavigation();
 const pageComponents = {
   inicio: HeroSection,
   servicios: AboutSection,
+  proyectos: ProjectsSection,
   nosotros: AboutProcessSection,
   contacto: ContactSection,
 };

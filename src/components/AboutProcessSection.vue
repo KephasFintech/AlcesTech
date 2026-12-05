@@ -30,7 +30,7 @@ const onStepClick = (step) => {
           {{ aboutMeContent.role }}
         </p>
         <div class="founders-signature mt-3 pt-3">
-          <span class="founders-label d-block mb-1">FUNDADO POR</span>
+          <span class="founders-label d-block mb-1"></span>
           <p class="founders-names mb-0">
             <template v-for="(founder, idx) in aboutMeContent.founders" :key="founder.name">
               <span class="founder-name">{{ founder.name }}</span>
@@ -41,11 +41,7 @@ const onStepClick = (step) => {
       </div>
 
       <div class="col-lg-7 d-flex flex-column justify-content-center gap-2">
-        <p
-          v-for="(paragraph, idx) in aboutMeContent.paragraphs"
-          :key="idx"
-          class="small text-secondary mb-0 lh-lg"
-        >
+        <p v-for="(paragraph, idx) in aboutMeContent.paragraphs" :key="idx" class="small text-secondary mb-0 lh-lg">
           {{ paragraph }}
         </p>
       </div>
@@ -59,12 +55,7 @@ const onStepClick = (step) => {
       </h2>
 
       <div class="row g-4">
-        <div
-          v-for="step in workProcess"
-          :key="step.num"
-          class="col-md-6 col-lg-3"
-          @click="onStepClick(step)"
-        >
+        <div v-for="step in workProcess" :key="step.num" class="col-md-6 col-lg-3" @click="onStepClick(step)">
           <div class="process-col pt-3 h-100">
             <span class="process-num d-block mb-1">{{ step.num }}</span>
             <h3 class="h6 fw-bold text-dark mb-2">{{ step.title }}</h3>

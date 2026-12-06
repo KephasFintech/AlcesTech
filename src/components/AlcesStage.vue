@@ -5,6 +5,7 @@ import { useProjectBuilder } from '@/composables/useProjectBuilder';
 import { useMascotAudio } from '@/composables/useMascotAudio';
 import { useMascotStage } from '@/composables/useMascotStage';
 import { useNavigation } from '@/composables/useNavigation';
+import { useAlcitoChat } from '@/composables/useAlcitoChat';
 
 const AlcesMascot3D = defineAsyncComponent(() =>
   import('@/components/AlcesMascot3D.vue')
@@ -45,6 +46,36 @@ const {
   stopTour,
 } = useMascotStage();
 const { currentPage } = useNavigation();
+const { chatHistory, isThinking, showWhatsAppShortcut, askAlcito } = useAlcitoChat();
+
+const chatInput = ref('');
+const explainMode = ref(false);
+let lastDialogueAt = Date.now();
+
+const toggleExplainMode = () => {
+  explainMode.value = !explainMode.value;
+  playPokeSound();
+  if (explainMode.value) {
+    speakDialogue(
+      'Modo explicación activo. Toca cualquier círculo del arco y te explico cómo ayuda a tu negocio.',
+      'Modo Explicar',
+      'hablando'
+    );
+  } else {
+    speakDialogue(
+      'Listo, ahora al tocar los círculos los sumas o quitas de tu proyecto.',
+      'Alces Tech',
+      'agree'
+    );
+  }
+};
+
+const onChatSubmit = async () => {
+  const q = chatInput.value.trim();
+  if (!q || isThinking.value) return;
+  chatInput.value = '';
+  await askAlcito(q);
+};
 
 const stageRef = ref(null);
 const coreRef = ref(null);
@@ -321,6 +352,10 @@ watch(
   }
 );
 
+watch(dialogueText, () => {
+  lastDialogueAt = Date.now();
+});
+
 watch(isCartOpen, (open) => {
   if (open) {
     clearWaChoreo(true);
@@ -342,13 +377,27 @@ onMounted(() => {
     stageResizeObserver.observe(stageRef.value);
   }
   autoPitchInterval = setInterval(() => {
-    if (isTourActive.value || isSpeaking.value) return;
+    const browserSpeaking =
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      window.speechSynthesis.speaking;
+    if (
+      isTourActive.value ||
+      isSpeaking.value ||
+      browserSpeaking ||
+      isThinking.value ||
+      chatHistory.value.length > 0 ||
+      explainMode.value ||
+      Date.now() - lastDialogueAt < 35000
+    ) {
+      return;
+    }
 
     if (!props.mini) {
-      // On Inicio: rotate helpful guide tips automatically (speaks aloud once user has interacted)
+      // On Inicio: gently rotate guide tips only after long idle silence (never mid-speech)
       const line = homeGuideLines[homePokeIndex % homeGuideLines.length];
       homePokeIndex += 1;
-      speakDialogue(line, 'Guía rápida', 'hablando', hasUserInteracted.value);
+      speakDialogue(line, 'Guía rápida', 'hablando', false);
       return;
     }
 
@@ -356,7 +405,7 @@ onMounted(() => {
     if (waChoreoPhase.value !== 'home') return;
     nextSalesPitch(false);
     flashMiniBubble(isMobile.value ? 5500 : 6000);
-  }, 12000);
+  }, 15000);
 
   waChoreoInterval = setInterval(() => {
     if (props.mini && !isMobile.value && waChoreoPhase.value === 'home' && !isCartOpen.value) {
@@ -424,6 +473,14 @@ const launchCurrentFlow = (mod, event) => {
 };
 
 const onModuleClick = (mod, event) => {
+  if (explainMode.value) {
+    askAlcito(
+      `Explícame en lenguaje sencillo y práctico cómo me ayuda el servicio "${mod.fullName}" a vender más o ahorrar trabajo en mi negocio, y con qué se puede combinar.`,
+      mod.fullName
+    );
+    return;
+  }
+
   const wasAdded = toggleModule(mod.id);
   if (wasAdded) {
     playAddSound();
@@ -518,6 +575,18 @@ const onBubbleClick = () => {
           <span class="speech-tag mb-0">{{ dialogueTag }}</span>
           <div class="d-flex align-items-center gap-1">
             <button
+              v-if="!mini && currentPage === 'inicio'"
+              type="button"
+              class="explain-toggle-btn"
+              :class="{ active: explainMode }"
+              :aria-pressed="String(explainMode)"
+              title="Activa para que Alcito explique cada módulo al tocarlo"
+              @click.stop="toggleExplainMode"
+            >
+              <i class="bi" :class="explainMode ? 'bi-question-circle-fill' : 'bi-question-circle'"></i>
+              <span>{{ explainMode ? 'Explicar: ON' : 'Explicar' }}</span>
+            </button>
+            <button
               type="button"
               class="sound-toggle-btn"
               :aria-label="isSoundEnabled ? 'Silenciar voz y sonidos' : 'Activar voz y sonidos'"
@@ -541,7 +610,8 @@ const onBubbleClick = () => {
             </button>
           </div>
         </div>
-        <p class="mb-0">{{ dialogueText }}</p>
+        <p class="speech-text mb-0">{{ dialogueText }}</p>
+
         <button
           v-if="mini"
           type="button"
@@ -599,42 +669,68 @@ const onBubbleClick = () => {
               :ref="(el) => setBtnRef(mod.id, el)"
               type="button"
               class="arc-btn"
-              :class="{ active: isSelected(mod.id) }"
+              :class="{ active: isSelected(mod.id), 'is-explain-mode': explainMode }"
               :style="getArcButtonStyle(mod.angle)"
               :aria-pressed="String(isSelected(mod.id))"
-              @mouseenter="previewDialogue(mod.plainDesc, mod.fullName)"
-              @focus="previewDialogue(mod.plainDesc, mod.fullName)"
               @click="onModuleClick(mod, $event)"
             >
               <i class="bi arc-icon" :class="mod.icon"></i>
               <span class="arc-label">{{ mod.shortName }}</span>
               <span class="arc-badge" aria-hidden="true">
-                <i class="bi" :class="isSelected(mod.id) ? 'bi-check-lg' : 'bi-plus-lg'"></i>
+                <i
+                  class="bi"
+                  :class="explainMode ? 'bi-question-lg' : isSelected(mod.id) ? 'bi-check-lg' : 'bi-plus-lg'"
+                ></i>
               </span>
             </button>
           </div>
         </Transition>
       </div>
 
-      <!-- Bottom Tour Action (Full Studio Only) -->
-      <div v-if="!mini" class="stage-footer">
+      <!-- Bottom Single-Row Live AI Bar + Compact Tour Button (Full Studio Only) -->
+      <div v-if="!mini" class="stage-footer d-flex align-items-center gap-2">
+        <div class="alcito-dock-bar">
+          <form class="d-flex align-items-center gap-1" @submit.prevent="onChatSubmit">
+            <i class="bi bi-stars alcito-dock-icon" aria-hidden="true"></i>
+            <input
+              v-model="chatInput"
+              type="text"
+              class="alcito-dock-input"
+              :placeholder="isThinking ? 'Alcito está pensando...' : 'Pregúntale a Alcito...'"
+              :disabled="isThinking"
+              maxlength="300"
+              aria-label="Haz una pregunta a Alcito IA"
+            />
+            <button
+              type="submit"
+              class="alcito-dock-send"
+              :disabled="isThinking || !chatInput.trim()"
+              aria-label="Enviar pregunta a Alcito"
+            >
+              <i class="bi" :class="isThinking ? 'bi-hourglass-split' : 'bi-arrow-up'"></i>
+            </button>
+          </form>
+        </div>
+
         <button
           v-if="!isTourActive"
           type="button"
           class="tour-trigger-btn"
+          title="Iniciar recorrido guiado con Alcito"
           @click="startTour"
         >
           <i class="bi bi-compass-fill"></i>
-          Recorrido guiado con Alcito
+          <span>Recorrido</span>
         </button>
         <button
           v-else
           type="button"
           class="tour-trigger-btn is-stop"
+          title="Detener recorrido guiado"
           @click="stopTour"
         >
           <i class="bi bi-stop-circle-fill"></i>
-          Detener recorrido
+          <span>Detener</span>
         </button>
       </div>
     </div>
@@ -733,12 +829,14 @@ const onBubbleClick = () => {
 
 .mascot-fullbleed {
   position: absolute;
-  inset: 0;
+  top: 46px;
+  left: 0;
+  right: 0;
+  height: calc(100% - 86px);
   width: 100%;
-  height: 100%;
   z-index: 2;
-  mask-image: radial-gradient(ellipse 54% 52% at 44% 52%, #000 62%, transparent 98%);
-  -webkit-mask-image: radial-gradient(ellipse 54% 52% at 44% 52%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse 56% 52% at 44% 50%, #000 66%, transparent 99%);
+  -webkit-mask-image: radial-gradient(ellipse 56% 52% at 44% 50%, #000 66%, transparent 99%);
 }
 
 .stage-arena {
@@ -844,21 +942,30 @@ const onBubbleClick = () => {
 .speech-bubble {
   position: relative;
   z-index: 6;
-  max-width: 320px;
+  max-width: 300px;
   width: 100%;
   background: #ffffff;
   color: #09090b;
-  padding: 10px 15px;
+  padding: 9px 14px;
   border-radius: 16px;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
-  font-size: 0.82rem;
-  line-height: 1.36;
+  font-size: 0.79rem;
+  line-height: 1.35;
   font-weight: 500;
   align-self: flex-start;
   margin-left: 8px;
+  margin-top: -6px;
   margin-bottom: 4px;
   cursor: pointer;
   transition: transform 0.18s ease;
+}
+
+.speech-bubble:not(.mini-bubble) .speech-text {
+  max-height: 76px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 156, 224, 0.35) transparent;
 }
 
 .speech-bubble:hover {
@@ -886,6 +993,41 @@ const onBubbleClick = () => {
   color: #009ce0;
 }
 
+.explain-toggle-btn {
+  border: 1px solid #e4e4e7;
+  background: #f4f4f5;
+  color: #3f3f46;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.explain-toggle-btn:hover {
+  border-color: #009ce0;
+  color: #009ce0;
+}
+
+.explain-toggle-btn.active {
+  background: #009ce0;
+  border-color: #009ce0;
+  color: #ffffff;
+}
+
+.arc-btn.is-explain-mode {
+  border-color: #00b8ff;
+}
+
+.arc-btn.is-explain-mode .arc-badge {
+  background: #009ce0;
+}
+
 .sound-toggle-btn {
   border: 0;
   background: #f4f4f5;
@@ -904,6 +1046,104 @@ const onBubbleClick = () => {
 .sound-toggle-btn:hover {
   background: #009ce0;
   color: #ffffff;
+}
+
+.alcito-dock-bar {
+  flex: 1;
+  min-width: 0;
+  background: rgba(24, 24, 27, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 3px 4px 3px 11px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.alcito-dock-bar:focus-within {
+  border-color: #00b8ff;
+  box-shadow: 0 0 0 3px rgba(0, 184, 255, 0.2), 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.alcito-dock-icon {
+  color: #00b8ff;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.alcito-dock-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.78rem;
+  padding: 5px 6px;
+  outline: none;
+}
+
+.alcito-dock-input::placeholder {
+  color: #a1a1aa;
+}
+
+.alcito-dock-send {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: #00b8ff;
+  color: #09090b;
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.alcito-dock-send:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+
+.alcito-dock-send:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.alcito-quick-chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.alcito-quick-chip:hover:not(:disabled) {
+  border-color: #00b8ff;
+  color: #ffffff;
+  background: rgba(0, 184, 255, 0.16);
+}
+
+.alcito-wa-close-btn {
+  border: 0;
+  border-radius: 999px;
+  background: #25d366;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.alcito-wa-close-btn:hover {
+  background: #1ebe5d;
 }
 
 .arc-btn {
@@ -980,20 +1220,24 @@ const onBubbleClick = () => {
 .stage-footer {
   position: relative;
   z-index: 6;
-  margin-top: 6px;
+  width: 100%;
+  max-width: 342px;
+  margin-top: 4px;
 }
 
 .tour-trigger-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 16px;
+  gap: 5px;
+  padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid rgba(0, 184, 255, 0.45);
   background: rgba(0, 184, 255, 0.12);
   color: #ffffff;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
 }

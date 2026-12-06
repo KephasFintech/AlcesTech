@@ -155,11 +155,14 @@ export function useMascotAudio() {
     playTone(783.99, 0.07, 0.14, 'triangle', 0.07);
   };
 
-  const stripEmojis = (text) =>
-    text.replace(
-      /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu,
-      ''
-    ).replace(/\s+/g, ' ').trim();
+  const cleanTextForSpeech = (text) =>
+    String(text || '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // [texto](url) -> texto
+      .replace(/[*_`~#>]+/g, '') // strip markdown asterisks, underscores, headers, backticks
+      .replace(/^\s*[-•·]\s+/gm, '') // strip bullet prefixes
+      .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
 
   const stopSpeaking = () => {
     speakToken += 1;
@@ -183,7 +186,7 @@ export function useMascotAudio() {
       return false;
     }
 
-    const clean = stripEmojis(text);
+    const clean = cleanTextForSpeech(text);
     if (!clean) {
       onEnd?.();
       return false;

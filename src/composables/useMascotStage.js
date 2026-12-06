@@ -124,9 +124,16 @@ export function useMascotStage() {
   };
 
   const previewDialogue = (text, tag) => {
+    // Never interrupt Alcito while he is actively speaking
+    if (
+      isSpeaking.value ||
+      (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking)
+    ) {
+      return;
+    }
     dialogueTag.value = tag;
     dialogueText.value = text;
-    if (!isSpeaking.value && mascotAnimation.value === 'idle') {
+    if (mascotAnimation.value === 'idle') {
       setMascotAnim('hablando', false);
     }
   };

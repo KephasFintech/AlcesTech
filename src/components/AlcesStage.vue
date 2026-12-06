@@ -474,10 +474,8 @@ const launchCurrentFlow = (mod, event) => {
 
 const onModuleClick = (mod, event) => {
   if (explainMode.value) {
-    askAlcito(
-      `Explícame en lenguaje sencillo y práctico cómo me ayuda el servicio "${mod.fullName}" a vender más o ahorrar trabajo en mi negocio, y con qué se puede combinar.`,
-      mod.fullName
-    );
+    playPokeSound();
+    speakDialogue(mod.plainDesc, mod.fullName, 'hablando');
     return;
   }
 

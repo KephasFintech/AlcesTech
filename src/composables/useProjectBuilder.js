@@ -105,6 +105,12 @@ export function useProjectBuilder() {
 
   const openWhatsApp = () => {
     const url = buildWhatsAppUrl(selectedWhatsappNumber.value);
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', 'Contact', {
+        content_name: 'WhatsApp Alces Tech',
+        content_category: isConsultationMode.value ? 'Asesoria' : 'Cotizacion',
+      });
+    }
     window.open(url, '_blank', 'noopener,noreferrer');
     rotateWhatsAppContact();
   };

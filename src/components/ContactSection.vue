@@ -80,6 +80,12 @@ const handleSubmit = async () => {
 
     statusMessage.value = '¡Mensaje enviado con éxito! Te responderemos muy pronto a tu correo.';
     statusType.value = 'success';
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', 'Lead', {
+        content_name: 'Formulario Contacto Web',
+        content_category: business || 'Proyecto Web',
+      });
+    }
     speakDialogue(
       `¡Gracias ${name}! Recibimos tu solicitud en nuestro correo y te responderemos muy pronto.`,
       'Enviado',

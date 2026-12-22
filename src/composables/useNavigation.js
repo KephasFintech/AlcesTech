@@ -60,6 +60,12 @@ export function useNavigation() {
       if (window.location.pathname !== nextPath || window.location.hash) {
         window.history.pushState(null, '', nextPath);
       }
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'PageView');
+        if (target === 'proyectos' || target === 'servicios') {
+          window.fbq('track', 'ViewContent', { content_name: target });
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };

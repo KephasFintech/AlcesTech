@@ -9,8 +9,7 @@ import chamaScannerImg from '@/assets/projects/chama-scanner.jpg';
 import chamaAgentImg from '@/assets/projects/chama-agent.jpg';
 
 export const WHATSAPP_CONTACTS = [
-  { id: 'dev1', label: 'WhatsApp 1', display: '0412-0212878', number: '584120212878' },
-  { id: 'dev2', label: 'WhatsApp 2', display: '0412-2608533', number: '584122608533' },
+  { id: 'empresa', label: 'Alces Tech', display: '+58 422-8950189', number: '584228950189' },
 ];
 export const WHATSAPP_NUMBER = WHATSAPP_CONTACTS[0].number;
 
@@ -135,7 +134,7 @@ export const contactMethods = [
     isWhatsApp: true,
     icon: 'bi-whatsapp',
     label: 'WhatsApp',
-    value: 'Atención directa',
+    value: '+58 422-8950189',
     external: true,
   },
 ];

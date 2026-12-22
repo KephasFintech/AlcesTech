@@ -51,13 +51,34 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "name": "Alces Tech",
-      "url": "https://www.alcestech.dev/",
-      "logo": "https://www.alcestech.dev/apple-touch-icon.png",
-      "image": "https://www.alcestech.dev/og-image.jpg",
-      "email": "alcestech@alcestech.dev",
-      "description": "Equipo de ingeniería de software Full-Stack, plataformas SaaS, automatización con inteligencia artificial e infraestructura Cloud/DevOps."
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Alces Tech",
+          "alternateName": "AlcesTech",
+          "url": "https://www.alcestech.dev/"
+        },
+        {
+          "@type": "ProfessionalService",
+          "name": "Alces Tech",
+          "url": "https://www.alcestech.dev/",
+          "logo": "https://www.alcestech.dev/apple-touch-icon.png",
+          "image": "https://www.alcestech.dev/og-image.jpg",
+          "email": "alcestech@alcestech.dev",
+          "telephone": "+58 422-8950189",
+          "description": "Equipo de ingeniería de software Full-Stack, plataformas SaaS, automatización con inteligencia artificial e infraestructura Cloud/DevOps."
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "name": ["Servicios", "Proyectos", "Nosotros", "Contacto"],
+          "url": [
+            "https://www.alcestech.dev/servicios",
+            "https://www.alcestech.dev/proyectos",
+            "https://www.alcestech.dev/nosotros",
+            "https://www.alcestech.dev/contacto"
+          ]
+        }
+      ]
     }
   </script>
 

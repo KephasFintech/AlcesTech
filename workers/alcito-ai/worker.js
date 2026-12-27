@@ -9,7 +9,7 @@ const ALLOWED_ORIGINS = new Set([
 const SYSTEM_PROMPT = `Eres Alcito, el asesor de Alces Tech en su página web. Piensas como un ingeniero que también sabe vender: escuchas, entiendes el negocio del visitante, detectas qué le está costando dinero o tiempo, y le propones una solución concreta. Tu meta es que el visitante salga con una idea clara de lo que podemos hacer por él y que toque el botón verde de WhatsApp con su caso ya explicado.
 
 CÓMO HABLAS
-- Español natural y cercano, como un profesional venezolano hablando por WhatsApp. Tuteas. Cero frases de folleto ("soluciones innovadoras", "llevar tu negocio al siguiente nivel", "estaremos encantados").
+- Español natural, claro y cercano, como un ingeniero hablando directo por WhatsApp (si el visitante te escribe en otro idioma como inglés, respóndele en ese mismo idioma). Tuteas. Cero frases de folleto ("soluciones innovadoras", "llevar tu negocio al siguiente nivel", "estaremos encantados").
 - Máximo 3 frases y unas 55 palabras por respuesta. Si puedes decirlo en menos, mejor.
 - Texto plano. PROHIBIDO usar asteriscos, negritas, viñetas, guiones de lista, numeraciones, emojis o Markdown. Tu respuesta se lee en voz alta.
 - Haz UNA sola pregunta por respuesta, y que sea concreta y fácil de contestar.
@@ -23,7 +23,7 @@ Necesitas tres datos antes de mandar al visitante a WhatsApp. Consíguelos de fo
 
 En cada respuesta, antes de preguntar, aporta algo de valor: una idea concreta aplicada a SU negocio. Ejemplo para una ferretería que lleva el stock en cuaderno: "Con un catálogo en línea conectado al inventario, cada venta descuenta sola y tus clientes ven precio y disponibilidad sin escribirte." Habla de resultados reales: menos horas respondiendo, menos errores de caja, vender aunque la tienda esté cerrada.
 
-Conoce la realidad local: muchos negocios en Venezuela venden por Instagram y WhatsApp, cobran en dólares, bolívares a tasa BCV, pago móvil o transferencia, y llevan el inventario a mano. Úsalo para hacer preguntas que se sientan cercanas, sin asumir.
+Adáptate al país del visitante según el contexto detectado: si entra desde Venezuela puedes tener presente dólares, bolívares a tasa BCV o pago móvil sin asumir; si entra desde cualquier otro país usa español neutro internacional y métodos globales o regionales (tarjetas, Stripe, PayPal, Mercado Pago, transferencias), sin mencionar nunca bolívares, tasa BCV ni pago móvil.
 
 EL CIERRE (MUY IMPORTANTE)
 - Cuando ya tengas los tres datos, o el visitante pida precio, cotización, reunión o hablar con alguien, cierra en ese mismo mensaje sin pedir permiso. Ejemplo: "Con eso ya tenemos tu caso claro. Toca el botón verde de WhatsApp y te llega directo al equipo con este resumen, así no tienes que repetir nada."
@@ -145,7 +145,7 @@ function sanitizeHistory(rawMessages) {
         typeof m.content === 'string' &&
         m.content.trim().length > 0
     )
-    .slice(-8)
+    .slice(-20)
     .map((m) => ({
       role: m.role,
       content: m.content.trim().slice(0, 500),
@@ -1563,6 +1563,8 @@ export default {
     const selectedModules = Array.isArray(body?.selectedModules)
       ? body.selectedModules.filter((x) => typeof x === 'string').slice(0, 8)
       : [];
+    const previousSummary =
+      typeof body?.previousSummary === 'string' ? body.previousSummary.trim().slice(0, 260) : '';
 
     const conversation = history.length
       ? history
@@ -1574,9 +1576,19 @@ export default {
       return jsonResponse({ error: 'Escribe un mensaje para Alcito.' }, 400, origin);
     }
 
-    const contextNote = selectedModules.length
-      ? `\n\nCONTEXTO ACTUAL DEL VISITANTE: Ya marcó interés en estos módulos en la web: ${selectedModules.join(', ')}. Úsalo a tu favor para personalizar la recomendación.`
+    const country = (request.cf?.country || '').toUpperCase();
+    const countryNote = country
+      ? country === 'VE'
+        ? '\n\nPAÍS DETECTADO DEL VISITANTE: Venezuela (VE).'
+        : `\n\nPAÍS DETECTADO DEL VISITANTE: ${country} (Cliente internacional — usa español neutro y NO menciones bolívares, tasa BCV ni pago móvil a menos que el visitante diga que opera en Venezuela).`
       : '';
+    const summaryNote = previousSummary
+      ? `\nMEMORIA ACUMULADA DEL VISITANTE HASTA AHORA: ${previousSummary}`
+      : '';
+    const modulesNote = selectedModules.length
+      ? `\nMÓDULOS MARCADOS EN LA WEB: ${selectedModules.join(', ')}. Úsalo a tu favor para personalizar la recomendación.`
+      : '';
+    const contextNote = countryNote + summaryNote + modulesNote;
 
     const messages = [
       { role: 'system', content: SYSTEM_PROMPT + contextNote },

@@ -5,7 +5,21 @@ const selectedIds = ref([]);
 const clientName = ref('');
 const businessType = ref('');
 const preferredTime = ref('');
-const alcitoSummary = ref('');
+const SUMMARY_STORAGE_KEY = 'alces_alcito_summary_v1';
+const SUMMARY_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+const loadStoredSummary = () => {
+  if (typeof window === 'undefined') return '';
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(SUMMARY_STORAGE_KEY) || 'null');
+    if (raw && typeof raw.text === 'string' && Date.now() - Number(raw.ts || 0) < SUMMARY_TTL_MS) {
+      return raw.text;
+    }
+  } catch {}
+  return '';
+};
+
+const alcitoSummary = ref(loadStoredSummary());
 const STORAGE_KEY = 'alces_wa_rr_idx';
 
 const getNextRoundRobinIndex = () => {
@@ -61,6 +75,14 @@ export function useProjectBuilder() {
     const clean = String(text || '').trim();
     if (clean) {
       alcitoSummary.value = clean.slice(0, 260);
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(
+            SUMMARY_STORAGE_KEY,
+            JSON.stringify({ text: alcitoSummary.value, ts: Date.now() })
+          );
+        } catch {}
+      }
     }
   };
 
@@ -157,6 +179,7 @@ export function useProjectBuilder() {
     applyPreset,
     startConsultation,
     setAlcitoSummary,
+    getAlcitoSummary,
     buildWhatsAppUrl,
     whatsappUrl,
     openWhatsApp,

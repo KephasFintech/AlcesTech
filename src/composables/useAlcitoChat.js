@@ -6,7 +6,35 @@ import { useMascotAudio } from '@/composables/useMascotAudio';
 const AI_ENDPOINT =
   import.meta.env.VITE_ALCITO_AI_URL || 'https://ai.alcestech.dev/chat';
 
-const chatHistory = ref([]);
+const HISTORY_STORAGE_KEY = 'alces_alcito_history_v1';
+const HISTORY_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+const loadStoredHistory = () => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(HISTORY_STORAGE_KEY) || 'null');
+    if (
+      raw &&
+      Array.isArray(raw.messages) &&
+      Date.now() - Number(raw.ts || 0) < HISTORY_TTL_MS
+    ) {
+      return raw.messages.slice(-20);
+    }
+  } catch {}
+  return [];
+};
+
+const persistHistory = (messages) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      HISTORY_STORAGE_KEY,
+      JSON.stringify({ messages: messages.slice(-20), ts: Date.now() })
+    );
+  } catch {}
+};
+
+const chatHistory = ref(loadStoredHistory());
 const isThinking = ref(false);
 const showWhatsAppShortcut = ref(false);
 
@@ -20,7 +48,7 @@ const stripMarkdown = (raw) =>
     .trim();
 
 export function useAlcitoChat() {
-  const { selectedModules, setAlcitoSummary } = useProjectBuilder();
+  const { selectedModules, setAlcitoSummary, getAlcitoSummary } = useProjectBuilder();
   const { speakDialogue } = useMascotStage();
   const { playPokeSound } = useMascotAudio();
 
@@ -32,10 +60,11 @@ export function useAlcitoChat() {
     isThinking.value = true;
 
     const nextHistory = [
-      ...chatHistory.value.slice(-7),
+      ...chatHistory.value.slice(-19),
       { role: 'user', content: text.slice(0, 500) },
     ];
     chatHistory.value = nextHistory;
+    persistHistory(nextHistory);
 
     speakDialogue('Pensando la mejor opción para ti...', customTag, 'agree', false);
 
@@ -46,6 +75,7 @@ export function useAlcitoChat() {
         body: JSON.stringify({
           messages: nextHistory,
           selectedModules: selectedModules.value.map((m) => m.fullName),
+          previousSummary: getAlcitoSummary(),
         }),
       });
 
@@ -60,9 +90,10 @@ export function useAlcitoChat() {
       }
 
       chatHistory.value = [
-        ...nextHistory.slice(-7),
+        ...nextHistory.slice(-19),
         { role: 'assistant', content: cleanReply },
       ];
+      persistHistory(chatHistory.value);
       showWhatsAppShortcut.value = Boolean(data.suggestWhatsApp);
 
       speakDialogue(

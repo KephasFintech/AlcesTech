@@ -5,6 +5,7 @@ const selectedIds = ref([]);
 const clientName = ref('');
 const businessType = ref('');
 const preferredTime = ref('');
+const alcitoNotes = ref([]);
 const STORAGE_KEY = 'alces_wa_rr_idx';
 
 const getNextRoundRobinIndex = () => {
@@ -56,11 +57,26 @@ export function useProjectBuilder() {
     isCartOpen.value = true;
   };
 
+  const addAlcitoNote = (text) => {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    // Ignore tiny confirmations like "si", "ok", "si por favor" when we already have real context
+    const isTinyAck = /^(s[ií]|ok|dale|vale|bueno|claro|perfecto|gracias|s[ií] por favor|por favor)[.!?\s]*$/i.test(clean);
+    if (isTinyAck && alcitoNotes.value.length > 0) return;
+    alcitoNotes.value = [...alcitoNotes.value.slice(-3), clean.slice(0, 140)];
+  };
+
+  const getAlcitoSummary = () => {
+    if (!alcitoNotes.value.length) return '';
+    return alcitoNotes.value.join(' · ').slice(0, 320);
+  };
+
   const buildWhatsAppMessage = () => {
     const names = selectedModules.value.map((m) => m.fullName);
     const nameLine = clientName.value.trim();
     const bizLine = businessType.value.trim();
     const timeLine = preferredTime.value.trim();
+    const chatSummary = getAlcitoSummary();
 
     if (isConsultationMode.value) {
       const lines = [
@@ -71,6 +87,9 @@ export function useProjectBuilder() {
       ];
       if (timeLine) {
         lines.push(`*Horario preferido:* ${timeLine}`);
+      }
+      if (chatSummary) {
+        lines.push(`*Lo que comenté con Alcito:* ${chatSummary}`);
       }
       lines.push('', 'Quedo atento para confirmar.');
       return lines.join('\n');
@@ -86,8 +105,12 @@ export function useProjectBuilder() {
     if (names.length) {
       lines.push('*Soluciones de interés:*');
       names.forEach((n) => lines.push(`- ${n}`));
-    } else {
+    } else if (!chatSummary) {
       lines.push('*Soluciones de interés:* Necesito asesoría para definir los módulos de mi proyecto.');
+    }
+
+    if (chatSummary) {
+      lines.push(`*Resumen de mi consulta con Alcito:* ${chatSummary}`);
     }
 
     lines.push('', 'Quedo atento para conversar.');
@@ -138,6 +161,7 @@ export function useProjectBuilder() {
     toggleModule,
     applyPreset,
     startConsultation,
+    addAlcitoNote,
     buildWhatsAppUrl,
     whatsappUrl,
     openWhatsApp,

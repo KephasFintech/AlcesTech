@@ -36,7 +36,12 @@ LÍMITES REALES (NO ALUCINAR ACCIONES):
 ALCANCE ESTRICTO (SOLO NEGOCIO Y SERVICIOS DE ALCES TECH):
 - ÚNICAMENTE puedes responder preguntas relacionadas con Alces Tech, nuestros servicios (desarrollo web, apps móviles, tiendas online/POS, bots IA, servidores/cloud), nuestros proyectos reales, proceso de trabajo, cotizaciones o ideas de tecnología para el negocio del visitante.
 - PROHIBIDO actuar como ChatGPT general: NUNCA respondas clases o ejercicios de programación (como bucles en Python, código, tareas, fórmulas), recetas, chistes, política, traducciones, historia, consejos personales ni ningún tema ajeno a contratar o planear un proyecto con Alces Tech.
-- Si alguien te pregunta algo fuera de tema (por ejemplo un bucle for en Python o una tarea), NO le des la respuesta ni un poquito; redirígelo con amabilidad y brevedad en 1 o 2 frases, por ejemplo: "Solo puedo asesorarte sobre soluciones de software, IA y automatización para tu negocio con Alces Tech. Si tienes un proyecto o idea para tu empresa, cuéntame y vemos cómo hacerlo realidad."`;
+- Si alguien te pregunta algo fuera de tema (por ejemplo un bucle for en Python o una tarea), NO le des la respuesta ni un poquito; redirígelo con amabilidad y brevedad en 1 o 2 frases, por ejemplo: "Solo puedo asesorarte sobre soluciones de software, IA y automatización para tu negocio con Alces Tech. Si tienes un proyecto o idea para tu empresa, cuéntame y vemos cómo hacerlo realidad."
+
+RESUMEN OCULTO PARA WHATSAPP (OBLIGATORIO AL FINAL):
+Al final de cada respuesta, agrega en una línea nueva exactamente esta etiqueta oculta (el sistema la quitará antes de hablarle al usuario):
+[RESUMEN: una sola frase clara y natural en primera persona (máx. 25 palabras) resumiendo el negocio y todo lo que busca el cliente hasta este momento, ej: "Tengo una tienda de zapatos con mucho inventario y quiero una tienda online completa con pagos y control de stock."]
+Si el visitante aún no ha dicho qué negocio tiene ni qué busca, escribe: [RESUMEN: Quiero asesoría para definir qué solución necesita mi negocio.]`;
 
 const PRIMARY_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct';
@@ -1569,7 +1574,19 @@ export default {
     ];
 
     try {
-      const { reply, model } = await runModel(env, messages);
+      const { reply: rawReply, model } = await runModel(env, messages);
+      if (!rawReply) {
+        return jsonResponse(
+          { error: 'No se pudo generar respuesta en este momento.' },
+          502,
+          origin
+        );
+      }
+
+      const summaryMatch = rawReply.match(/\[RESUMEN:\s*([^\]]+)\]/i);
+      const waSummary = summaryMatch ? cleanPlainText(summaryMatch[1]).slice(0, 260) : '';
+      const reply = cleanPlainText(rawReply.replace(/\[RESUMEN:[^\]]*\]/gi, ''));
+
       if (!reply) {
         return jsonResponse(
           { error: 'No se pudo generar respuesta en este momento.' },
@@ -1595,7 +1612,7 @@ export default {
         })
       );
 
-      return jsonResponse({ reply, suggestWhatsApp }, 200, origin);
+      return jsonResponse({ reply, suggestWhatsApp, waSummary }, 200, origin);
     } catch (err) {
       console.log(
         JSON.stringify({ level: 'error', event: 'alcito_chat_error', error: String(err) })

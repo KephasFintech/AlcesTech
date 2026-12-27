@@ -5,7 +5,7 @@ const selectedIds = ref([]);
 const clientName = ref('');
 const businessType = ref('');
 const preferredTime = ref('');
-const alcitoNotes = ref([]);
+const alcitoSummary = ref('');
 const STORAGE_KEY = 'alces_wa_rr_idx';
 
 const getNextRoundRobinIndex = () => {
@@ -57,19 +57,14 @@ export function useProjectBuilder() {
     isCartOpen.value = true;
   };
 
-  const addAlcitoNote = (text) => {
+  const setAlcitoSummary = (text) => {
     const clean = String(text || '').trim();
-    if (!clean) return;
-    // Ignore tiny confirmations like "si", "ok", "si por favor" when we already have real context
-    const isTinyAck = /^(s[ií]|ok|dale|vale|bueno|claro|perfecto|gracias|s[ií] por favor|por favor)[.!?\s]*$/i.test(clean);
-    if (isTinyAck && alcitoNotes.value.length > 0) return;
-    alcitoNotes.value = [...alcitoNotes.value.slice(-3), clean.slice(0, 140)];
+    if (clean) {
+      alcitoSummary.value = clean.slice(0, 260);
+    }
   };
 
-  const getAlcitoSummary = () => {
-    if (!alcitoNotes.value.length) return '';
-    return alcitoNotes.value.join(' · ').slice(0, 320);
-  };
+  const getAlcitoSummary = () => alcitoSummary.value;
 
   const buildWhatsAppMessage = () => {
     const names = selectedModules.value.map((m) => m.fullName);
@@ -161,7 +156,7 @@ export function useProjectBuilder() {
     toggleModule,
     applyPreset,
     startConsultation,
-    addAlcitoNote,
+    setAlcitoSummary,
     buildWhatsAppUrl,
     whatsappUrl,
     openWhatsApp,

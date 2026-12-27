@@ -20,7 +20,7 @@ const stripMarkdown = (raw) =>
     .trim();
 
 export function useAlcitoChat() {
-  const { selectedModules, addAlcitoNote } = useProjectBuilder();
+  const { selectedModules, setAlcitoSummary } = useProjectBuilder();
   const { speakDialogue } = useMascotStage();
   const { playPokeSound } = useMascotAudio();
 
@@ -30,7 +30,6 @@ export function useAlcitoChat() {
 
     playPokeSound();
     isThinking.value = true;
-    addAlcitoNote(text);
 
     const nextHistory = [
       ...chatHistory.value.slice(-7),
@@ -56,6 +55,9 @@ export function useAlcitoChat() {
       }
 
       const cleanReply = stripMarkdown(data.reply);
+      if (data.waSummary) {
+        setAlcitoSummary(data.waSummary);
+      }
 
       chatHistory.value = [
         ...nextHistory.slice(-7),
